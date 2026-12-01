@@ -139,7 +139,7 @@ export default function SchoolProfileView({
 
           {school.highlights && school.highlights.length > 0 && (
             <section aria-labelledby="highlights" className={`${sectionClass} rounded-2xl bg-leaf-dark p-7 sm:p-10`}>
-              <SectionTitle id="highlights" title="Highlights" lede="What sets the school apart, in its own words." light rule={false} />
+              <SectionTitle id="highlights" title="Highlights" lede={school.verified ? "What sets the school apart, in its own words." : "What sets the school apart, from public sources."} light rule={false} />
               <HighlightList items={school.highlights} className="mt-6" />
             </section>
           )}

@@ -20,7 +20,15 @@ export default function FeesSection({ school }: { school: School }) {
 
   return (
     <section aria-labelledby="fees" className={sectionClass}>
-      <SectionTitle id="fees" title="Fees per term" lede="What the school charges each term, as supplied by the school." />
+      <SectionTitle
+        id="fees"
+        title="Fees per term"
+        lede={
+          school.verified
+            ? "What the school charges each term, as supplied by the school."
+            : "What the school charges each term, from public sources. Not yet confirmed by the school."
+        }
+      />
       <div className="mt-5 flex flex-wrap items-center gap-x-3 gap-y-2">
         {summary && (
           <span className="rounded-full bg-leaf px-3.5 py-1 text-sm font-medium text-white">{summary}</span>
