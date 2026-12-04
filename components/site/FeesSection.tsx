@@ -1,6 +1,6 @@
 import type { School } from "@/lib/schools";
 import { feeSummary } from "@/lib/schools";
-import { formatAmount, lowestBaseFee } from "@/lib/fees";
+import { accountingParts, formatAmount, lowestBaseFee } from "@/lib/fees";
 import { sectionClass } from "@/lib/ui";
 import SectionTitle from "@/components/site/SectionTitle";
 
@@ -65,18 +65,35 @@ export default function FeesSection({ school }: { school: School }) {
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-line">
-                    {group.rows.map((row) => (
-                      <tr key={row.label}>
-                        <th scope="row" className="py-3 pl-6 pr-3 font-normal text-ink/85">
-                          {row.label}
-                        </th>
-                        {Array.from({ length: width }, (_, i) => (
-                          <td key={i} className="whitespace-nowrap py-3 pl-3 pr-3 text-right font-semibold tabular-nums text-ink last:pr-6">
-                            {formatAmount(row.amounts[i] ?? null, currency)}
-                          </td>
-                        ))}
-                      </tr>
-                    ))}
+                    {group.rows.map((row) => {
+                      const isTotal = /^total/i.test(row.label);
+                      return (
+                        <tr key={row.label} className={isTotal ? "border-t-2 border-ink/30 bg-paper" : ""}>
+                          <th
+                            scope="row"
+                            className={`py-3 pl-6 pr-3 ${isTotal ? "font-semibold text-ink" : "font-normal text-ink/85"}`}
+                          >
+                            {row.label}
+                          </th>
+                          {Array.from({ length: width }, (_, i) => {
+                            const { symbol, figure } = accountingParts(row.amounts[i] ?? null, currency);
+                            return (
+                              <td key={i} className="whitespace-nowrap py-3 pl-3 pr-3 last:pr-6">
+                                {/* Accounting format: symbol flush left, figure flush right, decimals lined up. */}
+                                <span
+                                  className={`ml-auto flex max-w-[8.5rem] items-baseline justify-between gap-2 ${
+                                    isTotal ? "border-b-[3px] border-double border-ink/60 pb-0.5" : ""
+                                  }`}
+                                >
+                                  <span className="text-[0.8rem] font-normal text-granite">{symbol}</span>
+                                  <span className="font-semibold tabular-nums text-ink">{figure}</span>
+                                </span>
+                              </td>
+                            );
+                          })}
+                        </tr>
+                      );
+                    })}
                   </tbody>
                 </table>
                 <div className="h-2" />
