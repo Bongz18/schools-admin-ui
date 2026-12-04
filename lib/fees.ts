@@ -25,6 +25,20 @@ export function formatAmount(amount: number | null, currency: string | null) {
   return `${prefix}${amount.toLocaleString("en-US", { maximumFractionDigits: 2 })}`;
 }
 
+/**
+ * Accounting-style parts for fee tables: the currency symbol (shown flush left in the cell)
+ * and the figure with thousands separators and two decimals (shown flush right).
+ * Missing amounts and zero show a dash, as in accounting format.
+ */
+export function accountingParts(amount: number | null, currency: string | null) {
+  const symbol = currency ? (FEE_CURRENCIES[currency] ?? "").trim() : "";
+  if (amount == null || amount === 0) return { symbol: amount == null ? "" : symbol, figure: "–" };
+  return {
+    symbol,
+    figure: amount.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }),
+  };
+}
+
 /** The lowest amount in the first group (the base fee; later groups are usually add-ons like boarding). */
 export function lowestBaseFee(groups: FeeGroup[]) {
   const amounts = (groups[0]?.rows ?? []).flatMap((row) => row.amounts).filter((n): n is number => n != null);
