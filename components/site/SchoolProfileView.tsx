@@ -9,6 +9,8 @@ import FeesSection from "@/components/site/FeesSection";
 import SchoolCrest from "@/components/site/SchoolCrest";
 import HighlightList from "@/components/site/HighlightList";
 import SocialLinks from "@/components/site/SocialLinks";
+import SubjectsSection from "@/components/site/SubjectsSection";
+import RequirementsSection from "@/components/site/RequirementsSection";
 import VerifiedBadge from "@/components/site/VerifiedBadge";
 import { sectionClass } from "@/lib/ui";
 import SectionTitle from "@/components/site/SectionTitle";
@@ -143,6 +145,10 @@ export default function SchoolProfileView({
               <HighlightList items={school.highlights} className="mt-6" />
             </section>
           )}
+
+          <SubjectsSection groups={school.subjects ?? []} verified={school.verified} />
+
+          <RequirementsSection sections={school.requirements ?? []} verified={school.verified} />
 
           <ExamResultsSection results={results} />
 
