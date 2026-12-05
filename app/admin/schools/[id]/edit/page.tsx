@@ -51,7 +51,38 @@ function toForm(school: School): FormState {
   form.subjects = (school.subjects ?? [])
     .map((g) => `${g.group ? `${g.group}: ` : ""}${g.subjects.join("; ")}`)
     .join("\n");
+  // "# School uniform | note", "## Forms 1–4", then one item per line
+  form.requirements = (school.requirements ?? [])
+    .map((sec) =>
+      [
+        `# ${sec.title}${sec.note ? ` | ${sec.note}` : ""}`,
+        ...sec.parts.flatMap((part) => [...(part.heading ? [`## ${part.heading}`] : []), ...part.items]),
+      ].join("\n"),
+    )
+    .join("\n\n");
   return form;
+}
+
+// "# Title | note" starts a section, "## Heading" starts a part, any other line is an item.
+function parseRequirements(text: string) {
+  const sections: { title: string; note: string; parts: { heading: string; items: string[] }[] }[] = [];
+  for (const raw of text.split("\n")) {
+    const line = raw.trim().replace(/^[-•]\s*/, "");
+    if (!line) continue;
+    if (line.startsWith("## ")) {
+      const sec = sections[sections.length - 1];
+      if (sec) sec.parts.push({ heading: line.slice(3).trim(), items: [] });
+    } else if (line.startsWith("# ")) {
+      const [title = "", ...rest] = line.slice(2).split("|");
+      sections.push({ title: title.trim(), note: rest.join("|").trim(), parts: [] });
+    } else {
+      if (!sections.length) sections.push({ title: "What to bring", note: "", parts: [] });
+      const sec = sections[sections.length - 1];
+      if (!sec.parts.length) sec.parts.push({ heading: "", items: [] });
+      sec.parts[sec.parts.length - 1].items.push(line);
+    }
+  }
+  return sections.map((sec) => ({ ...sec, parts: sec.parts.filter((p) => p.items.length) })).filter((sec) => sec.parts.length);
 }
 
 // "Admissions (Registrar): registrar@school.co.zw" -> { label, email }. The last colon splits label from email.
@@ -143,6 +174,7 @@ export default function EditSchoolPage() {
         const subjects = list.split(list.includes(";") ? ";" : ",").map((part) => part.trim()).filter(Boolean);
         return { group, subjects };
       });
+    fields.requirements = parseRequirements(form.requirements ?? "");
     for (const key of ["fee_term_min_usd", "fee_term_max_usd"]) {
       const raw = (form[key] ?? "").replace(/[^0-9.]/g, "");
       fields[key] = raw === "" ? null : Number(raw);
@@ -348,6 +380,18 @@ export default function EditSchoolPage() {
             One group per line, up to 8: group: subject; subject; subject. e.g. Sciences: Mathematics; Biology; Chemistry; Physics.
             Separate subjects with semicolons, so names with commas (e.g. Physical Education, Sport and Mass Displays) stay whole.
             Leave out the group name for a plain list.
+          </p>
+        </div>
+      </section>
+
+      <section className="space-y-4 rounded-2xl border border-slate-200 bg-white p-6">
+        <h2 className="text-lg font-semibold text-slate-900">Uniform and what to bring</h2>
+        <div>
+          <label htmlFor="requirements" className={label}>Uniform, stationery and practical subject requirements</label>
+          <textarea id="requirements" rows={12} value={form.requirements ?? ""} onChange={set("requirements")} className={`${input} font-mono text-sm`} />
+          <p className={hint}>
+            &quot;# Title | optional note&quot; starts a list (e.g. # School uniform | Basic uniform combo: US$277). &quot;## Heading&quot; splits it
+            (e.g. ## Forms 1–4). Every other line is one item. Up to 10 lists.
           </p>
         </div>
       </section>
