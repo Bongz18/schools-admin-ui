@@ -15,7 +15,8 @@ type FieldRule =
   | { kind: "feegroups" }
   | { kind: "links"; max: number }
   | { kind: "notice" }
-  | { kind: "awards"; max: number };
+  | { kind: "awards"; max: number }
+  | { kind: "subjects"; max: number };
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -48,13 +49,14 @@ const EDITABLE: Record<string, FieldRule> = {
   social_links: { kind: "links", max: 6 },
   notice: { kind: "notice" },
   awards: { kind: "awards", max: 6 },
+  subjects: { kind: "subjects", max: 8 },
 };
 
 const str = (value: unknown, max: number) => (typeof value === "string" ? value.trim().slice(0, max) : "");
 
 function cleanField(rule: FieldRule, value: unknown): { ok: true; value: unknown } | { ok: false } {
   if (value === null || value === "") {
-    return { ok: true, value: rule.kind === "list" || rule.kind === "lines" || rule.kind === "contacts" || rule.kind === "feegroups" || rule.kind === "links" || rule.kind === "awards" ? [] : null };
+    return { ok: true, value: rule.kind === "list" || rule.kind === "lines" || rule.kind === "contacts" || rule.kind === "feegroups" || rule.kind === "links" || rule.kind === "awards" || rule.kind === "subjects" ? [] : null };
   }
   switch (rule.kind) {
     case "text":
@@ -130,6 +132,20 @@ function cleanField(rule: FieldRule, value: unknown): { ok: true; value: unknown
       }
       return { ok: true, value: awards };
     }
+    case "subjects": {
+      // [{ group, subjects: [...] }]: up to 8 groups of up to 30 subjects each.
+      if (!Array.isArray(value) || value.length > rule.max) return { ok: false };
+      const groups: { group: string | null; subjects: string[] }[] = [];
+      for (const item of value) {
+        const group = str(item?.group, 60) || null;
+        const raw = item?.subjects;
+        if (!Array.isArray(raw) || !raw.every((v: unknown) => typeof v === "string")) return { ok: false };
+        const subjects = Array.from(new Set(raw.map((v: string) => v.trim().slice(0, 80)).filter(Boolean)));
+        if (!subjects.length || subjects.length > 30) return { ok: false };
+        groups.push({ group, subjects });
+      }
+      return { ok: true, value: groups };
+    }
     case "list":
       return Array.isArray(value) && value.every((v) => typeof v === "string" && rule.options.includes(v))
         ? { ok: true, value: Array.from(new Set(value)) }
@@ -171,7 +187,7 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
       if (!result.ok) {
         return NextResponse.json({ ok: false, error: `"${key}" has an invalid value` }, { status: 400 });
       }
-      const empty = rule.kind === "list" || rule.kind === "lines" || rule.kind === "contacts" || rule.kind === "feegroups" || rule.kind === "links" || rule.kind === "awards" ? [] : null;
+      const empty = rule.kind === "list" || rule.kind === "lines" || rule.kind === "contacts" || rule.kind === "feegroups" || rule.kind === "links" || rule.kind === "awards" || rule.kind === "subjects" ? [] : null;
       if (JSON.stringify(result.value) !== JSON.stringify(current[key] ?? empty)) {
         update[key] = result.value;
         changed[key] = { from: current[key], to: result.value };

@@ -47,6 +47,10 @@ function toForm(school: School): FormState {
   form.awards = (school.awards ?? [])
     .map((a) => [a.count ?? "", a.title, a.year ?? "", a.note ?? ""].join(" | ").replace(/( \| )+$/, ""))
     .join("\n");
+  // "Sciences: Mathematics; Biology; Chemistry" (one group per line; a line with no group name is a plain list)
+  form.subjects = (school.subjects ?? [])
+    .map((g) => `${g.group ? `${g.group}: ` : ""}${g.subjects.join("; ")}`)
+    .join("\n");
   return form;
 }
 
@@ -126,6 +130,18 @@ export default function EditSchoolPage() {
       .map((line) => {
         const [count = "", title = "", year = "", note = ""] = line.split("|").map((part) => part.trim());
         return { count: count === "" ? null : Number(count.replace(/[^0-9]/g, "")), title, year, note };
+      });
+    // "Sciences: Mathematics; Biology" -> { group, subjects }. Subjects are split on ";" (or on "," if a line has no ";").
+    fields.subjects = (form.subjects ?? "")
+      .split("\n")
+      .map((line) => line.trim())
+      .filter(Boolean)
+      .map((line) => {
+        const at = line.indexOf(": ");
+        const group = at > 0 && at <= 60 ? line.slice(0, at).trim() : "";
+        const list = at > 0 && at <= 60 ? line.slice(at + 2) : line;
+        const subjects = list.split(list.includes(";") ? ";" : ",").map((part) => part.trim()).filter(Boolean);
+        return { group, subjects };
       });
     for (const key of ["fee_term_min_usd", "fee_term_max_usd"]) {
       const raw = (form[key] ?? "").replace(/[^0-9.]/g, "");
@@ -319,6 +335,19 @@ export default function EditSchoolPage() {
           <p className={hint}>
             One per line, up to 6: number | award | year | optional note. e.g. 7 | Cambridge Learner Excellence Awards | 2025.
             Leave the number empty for a single award. Only awards the school has confirmed.
+          </p>
+        </div>
+      </section>
+
+      <section className="space-y-4 rounded-2xl border border-slate-200 bg-white p-6">
+        <h2 className="text-lg font-semibold text-slate-900">Subjects</h2>
+        <div>
+          <label htmlFor="subjects" className={label}>Subjects offered</label>
+          <textarea id="subjects" rows={5} value={form.subjects ?? ""} onChange={set("subjects")} className={`${input} font-mono text-sm`} />
+          <p className={hint}>
+            One group per line, up to 8: group: subject; subject; subject. e.g. Sciences: Mathematics; Biology; Chemistry; Physics.
+            Separate subjects with semicolons, so names with commas (e.g. Physical Education, Sport and Mass Displays) stay whole.
+            Leave out the group name for a plain list.
           </p>
         </div>
       </section>

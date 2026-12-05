@@ -23,6 +23,9 @@ export type SchoolNotice = {
 /** An award the school has confirmed, e.g. { count: 7, title: "Cambridge Learner Excellence Awards", year: "2025" }. */
 export type SchoolAward = { count: number | null; title: string; year: string | null; note?: string | null };
 
+/** Subjects offered, in optional groups, e.g. { group: "Sciences", subjects: ["Mathematics", "Biology"] }. */
+export type SubjectGroup = { group: string | null; subjects: string[] };
+
 /** Today's date in Zimbabwe as YYYY-MM-DD. */
 export function harareToday(now = new Date()) {
   return now.toLocaleDateString("en-CA", { timeZone: "Africa/Harare" });
@@ -55,6 +58,7 @@ export type School = {
   highlights: string[] | null;
   notice: SchoolNotice | null;
   awards: SchoolAward[] | null;
+  subjects: SubjectGroup[] | null;
   fee_groups: FeeGroup[] | null;
   fee_currency: string | null;
   province: string | null;
@@ -81,7 +85,7 @@ export type School = {
 
 // Columns safe to show the public. Kept in one place so every query asks for the same thing.
 export const SCHOOL_COLUMNS =
-  "id,slug,name,school_type,city,suburb,address,contacts,social_links,highlights,notice,awards,province,levels,gender,gender_note,boarding,curriculum,religion,founded,fees_text,fee_groups,fee_currency,fee_term_min_usd,fee_term_max_usd,fees_source,website,phone,email,description,verified,verified_at,status,updated_at";
+  "id,slug,name,school_type,city,suburb,address,contacts,social_links,highlights,notice,awards,subjects,province,levels,gender,gender_note,boarding,curriculum,religion,founded,fees_text,fee_groups,fee_currency,fee_term_min_usd,fee_term_max_usd,fees_source,website,phone,email,description,verified,verified_at,status,updated_at";
 
 /** One exam result for one year, as supplied by the school. */
 export type ExamResult = {
