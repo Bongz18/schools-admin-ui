@@ -1,4 +1,5 @@
 import Link from "next/link";
+import Script from "next/script";
 import CompareBar from "@/components/site/CompareBar";
 import MobileMenu from "@/components/site/MobileMenu";
 
@@ -150,6 +151,15 @@ export default function SiteLayout({ children }: { children: React.ReactNode }) 
       </footer>
 
       <CompareBar />
+
+      {/* Vercel Web Analytics (anonymous page-view counts, no cookies). Public pages only, so admin
+          visits are not counted. Private /preview/<token> links are dropped before sending, so the
+          secret tokens never reach the analytics data. */}
+      <Script id="vercel-analytics-init" strategy="afterInteractive">
+        {`window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
+window.va("beforeSend", function (event) { return event.url.indexOf("/preview/") === -1 ? event : null; });`}
+      </Script>
+      <Script src="/_vercel/insights/script.js" strategy="afterInteractive" />
     </div>
   );
 }
