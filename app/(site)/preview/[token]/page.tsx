@@ -23,8 +23,14 @@ async function getPreview(token: string) {
   const supabase = getServiceClient();
   if (!supabase) return null;
 
-  const { data: link } = await supabase.from("school_previews").select("school_id").eq("token", token).maybeSingle();
+  const { data: link } = await supabase
+    .from("school_previews")
+    .select("school_id, expires_at")
+    .eq("token", token)
+    .maybeSingle();
   if (!link) return null;
+  // Old links stop working after their expiry date (see supabase/school_previews.sql to renew one).
+  if (link.expires_at && new Date(link.expires_at).getTime() < Date.now()) return null;
 
   const [{ data: school }, { data: results }] = await Promise.all([
     supabase.from("schools").select(SCHOOL_COLUMNS).eq("id", link.school_id).maybeSingle(),
