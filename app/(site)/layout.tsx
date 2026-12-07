@@ -29,6 +29,9 @@ const NAV = [
   { href: "/for-schools", label: "For schools" },
 ];
 
+// SchoolSpot Zimbabwe's own Facebook page (footer link).
+const FACEBOOK_URL = "https://www.facebook.com/SchoolSpotZW";
+
 // The phone menu also offers Home first, as people expect it there.
 const MOBILE_NAV = [{ href: "/", label: "Home" }, ...NAV];
 
@@ -82,6 +85,22 @@ export default function SiteLayout({ children }: { children: React.ReactNode }) 
               A guide to schools across Zimbabwe, made with the schools themselves. Fees and places change, so always
               confirm with the school before you apply.
             </p>
+            {/* SchoolSpot's own social page. The Facebook logo is shown unaltered in a single colour
+                (white on the dark footer), in a gold-ringed roundel like the school pages' tiles. */}
+            <a
+              href={FACEBOOK_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="SchoolSpot Zimbabwe on Facebook"
+              className="group mt-6 inline-flex items-center gap-3 rounded-full text-[0.95rem] text-white/85 transition hover:text-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
+            >
+              <span className="flex h-9 w-9 items-center justify-center rounded-full ring-1 ring-brass/60 transition group-hover:ring-brass">
+                <svg viewBox="0 0 24 24" aria-hidden="true" className="h-[18px] w-[18px]" fill="currentColor">
+                  <path d="M9.101 23.691v-7.98H6.627v-3.667h2.474v-1.58c0-4.085 1.848-5.978 5.858-5.978.401 0 .955.042 1.468.103a8.68 8.68 0 0 1 1.141.195v3.325a8.623 8.623 0 0 0-.653-.036 26.805 26.805 0 0 0-.733-.009c-.707 0-1.259.096-1.675.309a1.686 1.686 0 0 0-.679.622c-.258.42-.374.995-.374 1.752v1.297h3.919l-.386 2.103-.287 1.564h-3.246v8.245C19.396 23.238 24 18.179 24 12.044c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.628 3.874 10.35 9.101 11.647Z" />
+                </svg>
+              </span>
+              Follow us on Facebook
+            </a>
           </div>
           <div>
             <h2 className="text-sm font-semibold text-white/50">For parents</h2>
