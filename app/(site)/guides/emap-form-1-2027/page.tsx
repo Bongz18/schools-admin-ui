@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { formatGuideDate } from "@/lib/guides";
 
-const UPDATED = "2026-11-28";
+const UPDATED = "2026-12-07";
 
 export const metadata: Metadata = {
   title: "How to apply for Form 1 boarding places on eMAP (2027) | SchoolSpot Zimbabwe",
@@ -95,13 +95,13 @@ export default function EmapForm1Guide() {
       <div className="mt-8 rounded-2xl border border-leaf/30 bg-leaf/5 p-6 leading-relaxed text-ink/85">
         <p className="font-semibold text-ink">Grade 7 results are out</p>
         <p className="mt-2">
-          ZIMSEC released the 2026 Grade 7 results on Friday 27 November 2026. The national pass rate is 50.94%. Check your
-          child&apos;s results on the{" "}
+          ZIMSEC released the 2026 Grade 7 results on Friday 27 November 2026. The national pass rate is 50.94%. Reports said
+          the{" "}
           <a href="https://results.zimsec.co.zw/" target="_blank" rel="noopener noreferrer" className={linkClass}>
             ZIMSEC results portal
           </a>{" "}
-          (choose your province). Reports say the portal is open for five days only, so until about Wednesday 2 December. After
-          that, collect the result slip from your child&apos;s exam centre.
+          would be open until about Wednesday 2 December. If it no longer shows your child&apos;s results, collect the result
+          slip from their exam centre. eMAP is expected to close on 31 December 2026, so don&apos;t leave your application late.
         </p>
       </div>
 
@@ -134,8 +134,8 @@ export default function EmapForm1Guide() {
         </p>
         <p className="mt-4">
           The 2026 Grade 7 results came out on Friday 27 November 2026, with a national pass rate of 50.94% (up from 48.49% in
-          2025). Schools look at results when they make offers, so expect activity on eMAP to pick up now. Save a copy of your
-          child&apos;s results while the portal is open.
+          2025). Schools look at results when they make offers, so expect activity on eMAP to pick up now. Keep a copy of your
+          child&apos;s result slip.
         </p>
 
         <H2>What you need before you start</H2>

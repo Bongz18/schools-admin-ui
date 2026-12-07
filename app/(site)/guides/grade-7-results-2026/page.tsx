@@ -2,18 +2,18 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { formatGuideDate } from "@/lib/guides";
 
-const UPDATED = "2026-11-28";
+const UPDATED = "2026-12-07";
 
 export const metadata: Metadata = {
   title: "Grade 7 results 2026: next steps for Form 1 | SchoolSpot Zimbabwe",
   description:
-    "The 2026 ZIMSEC Grade 7 results are out, with a 50.94% pass rate. How to get them before the portal closes, how Form 1 places for 2027 are decided, eMAP boarding applications, and what to ask secondary schools.",
+    "The 2026 ZIMSEC Grade 7 results are out, with a 50.94% pass rate. How to get your child's result slip, how Form 1 places for 2027 are decided, eMAP boarding applications, and what to ask secondary schools.",
 };
 
 const STEPS = [
   {
     title: "Get the results",
-    body: "Check the results on the ZIMSEC results portal (results.zimsec.co.zw) and choose your province. Reports say the portal is open for five days from 27 November, so until about Wednesday 2 December. Save or print a copy. After that, collect the result slip from the centre where your child sat the exam.",
+    body: "Reports said the ZIMSEC results portal (results.zimsec.co.zw) would be open for five days from 27 November, so until about Wednesday 2 December. If it no longer shows your child's results, collect the result slip from the centre where your child sat the exam. Keep a copy: schools will ask for it.",
   },
   {
     title: "Shortlist secondary schools",
@@ -83,11 +83,11 @@ export default function Grade7Results2026Guide() {
         <p className="font-semibold text-ink">In short</p>
         <ul className="mt-3 list-disc space-y-2 pl-5">
           <li>
-            The 2026 Grade 7 results came out on Friday 27 November 2026. The national pass rate is 50.94%. Check them on the{" "}
+            The 2026 Grade 7 results came out on Friday 27 November 2026. The national pass rate is 50.94%. The{" "}
             <a href="https://results.zimsec.co.zw/" target="_blank" rel="noopener noreferrer" className="text-leaf underline decoration-leaf/30 underline-offset-4">
               ZIMSEC results portal
             </a>{" "}
-            by about Wednesday 2 December.
+            was reported to be open until about 2 December. After that, get the result slip from your child&apos;s exam centre.
           </li>
           <li>Form 1 places for 2027 are based on Grade 7 results. Entrance tests are not allowed.</li>
           <li>Boarding applications are on eMAP, reported to close on 31 December 2026. Apply for day places with each school.</li>
