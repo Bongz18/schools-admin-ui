@@ -47,3 +47,13 @@ create trigger schools_create_preview
 
 -- To replace a school's link (e.g. it was shared with the wrong person):
 -- update public.school_previews set token = gen_random_uuid() where school_id = '<school id>';
+
+-- Expiry (added 7 Dec 2026): preview links stop working after expires_at.
+-- New links last 120 days. Links that existed on 7 Dec 2026 last until 1 April 2027.
+alter table public.school_previews
+  add column if not exists expires_at timestamptz not null default (now() + interval '120 days');
+-- (one-off when the column was added)
+-- update public.school_previews set expires_at = '2027-04-01T00:00:00Z';
+
+-- To renew a school's link for another 120 days (same link):
+-- update public.school_previews set expires_at = now() + interval '120 days' where school_id = '<school id>';

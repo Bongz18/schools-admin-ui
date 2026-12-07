@@ -92,11 +92,15 @@ export default function SchoolsPage() {
   const copyPreviewLink = async (school: SchoolRow) => {
     const { data, error } = await supabase
       .from("school_previews")
-      .select("token")
+      .select("token, expires_at")
       .eq("school_id", school.id)
       .maybeSingle();
     if (error || !data?.token) {
       toast.error("No preview link found for this school.");
+      return;
+    }
+    if (data.expires_at && new Date(data.expires_at).getTime() < Date.now()) {
+      toast.error(`${school.name}'s preview link has expired. Renew it in Supabase before sending it.`);
       return;
     }
     const base = process.env.NEXT_PUBLIC_SITE_URL || window.location.origin;
