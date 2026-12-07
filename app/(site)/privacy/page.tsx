@@ -37,6 +37,12 @@ export default function PrivacyPage() {
             are interested in and to show schools, in total, how many parents SchoolSpot sends their way.
           </li>
           <li>
+            <strong>Site visit statistics:</strong> we use Vercel Web Analytics, from our hosting provider, to count visits to
+            our pages. It records the page visited, the site you came from, your country, and your device and browser type. It
+            uses no cookies and keeps no names or contact details, and visits can&apos;t be linked to you or followed across other
+            websites.
+          </li>
+          <li>
             <strong>Your comparison list</strong> is saved only in your own browser, on your device. We cannot see it.
           </li>
           <li>
