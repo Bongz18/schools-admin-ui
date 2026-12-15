@@ -12,6 +12,7 @@ import SocialLinks from "@/components/site/SocialLinks";
 import SubjectsSection from "@/components/site/SubjectsSection";
 import RequirementsSection from "@/components/site/RequirementsSection";
 import VerifiedBadge from "@/components/site/VerifiedBadge";
+import { BasicListingFees, ClaimListingPanel } from "@/components/site/BasicListingPanels";
 import { sectionClass } from "@/lib/ui";
 import SectionTitle from "@/components/site/SectionTitle";
 
@@ -20,10 +21,13 @@ import SectionTitle from "@/components/site/SectionTitle";
 export default function SchoolProfileView({
   school,
   results = [],
+  basic = false,
   children,
 }: {
   school: School;
   results?: ExamResult[];
+  /** A basic listing on the public site: fees are replaced by a note and the school is invited to verify. */
+  basic?: boolean;
   children?: React.ReactNode;
 }) {
   const pupils = school.gender
@@ -89,7 +93,7 @@ export default function SchoolProfileView({
                 {school.name}
               </h1>
               <div className="mt-4">
-                <VerifiedBadge verified={school.verified} verifiedAt={school.verified_at} />
+                <VerifiedBadge verified={school.verified} verifiedAt={school.verified_at} basic={basic} />
               </div>
             </div>
           </div>
@@ -137,7 +141,7 @@ export default function SchoolProfileView({
             </div>
           )}
 
-          <FeesSection school={school} />
+          {basic ? <BasicListingFees schoolName={school.name} /> : <FeesSection school={school} />}
 
           {school.highlights && school.highlights.length > 0 && (
             <section aria-labelledby="highlights" className={`${sectionClass} rounded-2xl bg-leaf-dark p-7 sm:p-10`}>
@@ -165,6 +169,8 @@ export default function SchoolProfileView({
           </section>
 
           {children}
+
+          {basic && <ClaimListingPanel schoolName={school.name} />}
         </div>
 
         <aside className="lg:sticky lg:top-8 lg:self-start">

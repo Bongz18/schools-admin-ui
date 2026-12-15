@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getServiceClient } from "@/lib/adminAuth";
+import { PUBLIC_STATUSES } from "@/lib/schools";
 
 // Records anonymous interest in a school: a profile view, an "add to compare", or a click on
 // one of the "Contact the school" buttons (email, phone, website).
@@ -26,7 +27,7 @@ export async function POST(request: NextRequest) {
     .from("schools")
     .select("id")
     .eq("id", schoolId)
-    .eq("status", "published")
+    .in("status", PUBLIC_STATUSES)
     .maybeSingle();
   if (school) {
     const { error } = await supabase.from("school_events").insert({ school_id: schoolId, event_type: type });

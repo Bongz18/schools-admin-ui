@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { publicSupabase } from "@/lib/supabaseServer";
-import { BOARDING_LABELS, FEE_OPTIONS, GENDER_LABELS, feeSummary, formatUsd, locationLine } from "@/lib/schools";
+import { BOARDING_LABELS, FEE_OPTIONS, GENDER_LABELS, PUBLIC_STATUSES, forPublic, listFeeLine, formatUsd, locationLine } from "@/lib/schools";
 import SchoolCrest from "@/components/site/SchoolCrest";
 import SentenceChoice from "@/components/site/SentenceChoice";
 import { VerifiedSeal } from "@/components/site/VerifiedBadge";
@@ -24,6 +24,7 @@ type FeaturedSchool = {
   suburb: string | null;
   city: string | null;
   verified: boolean;
+  status: string;
   gender: string | null;
   boarding: string | null;
   curriculum: string[] | null;
@@ -35,11 +36,11 @@ type FeaturedSchool = {
 async function getHomeData() {
   const { data } = await publicSupabase()
     .from("schools")
-    .select("id,slug,name,suburb,city,verified,gender,boarding,curriculum,fee_term_min_usd,fee_term_max_usd,fees_text,updated_at")
-    .eq("status", "published")
+    .select("id,slug,name,suburb,city,verified,status,gender,boarding,curriculum,fee_term_min_usd,fee_term_max_usd,fees_text,updated_at")
+    .in("status", PUBLIC_STATUSES)
     .order("verified", { ascending: false })
     .order("updated_at", { ascending: false });
-  const schools = (data ?? []) as unknown as FeaturedSchool[];
+  const schools = ((data ?? []) as unknown as FeaturedSchool[]).map(forPublic);
   const cityCounts = new Map<string, number>();
   for (const school of schools) if (school.city) cityCounts.set(school.city, (cityCounts.get(school.city) ?? 0) + 1);
   return { featured: schools.filter((s) => s.slug).slice(0, 6), cityCounts };
@@ -194,11 +195,13 @@ export default async function HomePage() {
                       </ul>
                     )}
                     <div className="mt-auto flex items-center justify-between gap-3 border-t border-line pt-4">
-                      <span className="font-semibold text-ink">{feeSummary(school)}</span>
-                      {school.verified && (
+                      <span className="font-semibold text-ink">{listFeeLine(school)}</span>
+                      {school.verified ? (
                         <span className="inline-flex items-center gap-1.5 text-[0.8rem] font-semibold text-brass">
                           <VerifiedSeal className="h-4 w-4" /> Verified
                         </span>
+                      ) : (
+                        <span className="text-[0.8rem] text-granite">Basic listing</span>
                       )}
                     </div>
                   </Link>

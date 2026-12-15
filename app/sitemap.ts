@@ -1,9 +1,10 @@
 import type { MetadataRoute } from "next";
 import { publicSupabase } from "@/lib/supabaseServer";
 import { GUIDES } from "@/lib/guides";
+import { PUBLIC_STATUSES } from "@/lib/schools";
 
-// Lists the public pages for Google. Only PUBLISHED schools appear (the anon key
-// can't read drafts), so a school shows up here automatically once it's published.
+// Lists the public pages for Google. Published schools and basic listings appear (the anon key
+// can't read drafts), so a school shows up here automatically once parents can see it.
 export const revalidate = 3600;
 
 const SITE_URL = "https://www.schoolspot.co.zw";
@@ -30,7 +31,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const { data } = await publicSupabase()
     .from("schools")
     .select("slug,updated_at")
-    .eq("status", "published")
+    .in("status", PUBLIC_STATUSES)
     .not("slug", "is", null);
 
   for (const school of data ?? []) {

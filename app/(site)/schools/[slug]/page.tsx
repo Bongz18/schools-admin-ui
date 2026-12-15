@@ -3,10 +3,13 @@ import { notFound } from "next/navigation";
 import { publicSupabase } from "@/lib/supabaseServer";
 import {
   EXAM_RESULT_COLUMNS,
+  PUBLIC_STATUSES,
   SCHOOL_COLUMNS,
   type ExamResult,
   type School,
   feeSummary,
+  forPublic,
+  isBasicListing,
   locationLine,
 } from "@/lib/schools";
 import SchoolProfileView from "@/components/site/SchoolProfileView";
@@ -21,10 +24,11 @@ async function getSchool(slug: string) {
   const { data } = await publicSupabase()
     .from("schools")
     .select(SCHOOL_COLUMNS)
-    .eq("status", "published")
+    .in("status", PUBLIC_STATUSES)
     .eq("slug", slug)
     .maybeSingle();
-  return (data as unknown as School | null) ?? null;
+  const school = (data as unknown as School | null) ?? null;
+  return school ? forPublic(school) : null;
 }
 
 async function getResults(schoolId: string) {
@@ -41,8 +45,12 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const { slug } = await params;
   const school = await getSchool(slug);
   if (!school) return { title: "School not found | SchoolSpot Zimbabwe" };
-  const title = `${school.name}: fees and details | SchoolSpot Zimbabwe`;
-  const description = `${school.name}, ${locationLine(school)}. ${feeSummary(school)}. Compare it with other schools on SchoolSpot Zimbabwe.`;
+  const title = isBasicListing(school)
+    ? `${school.name}: contacts and details | SchoolSpot Zimbabwe`
+    : `${school.name}: fees and details | SchoolSpot Zimbabwe`;
+  const description = isBasicListing(school)
+    ? `${school.name}, ${locationLine(school)}. Contacts, levels and boarding, with links to the school. Compare it with other schools on SchoolSpot Zimbabwe.`
+    : `${school.name}, ${locationLine(school)}. ${feeSummary(school)}. Compare it with other schools on SchoolSpot Zimbabwe.`;
   return {
     title,
     description,
@@ -70,10 +78,11 @@ export default async function SchoolPage({ params }: { params: Promise<{ slug: s
   const { slug } = await params;
   const school = await getSchool(slug);
   if (!school) notFound();
-  const results = await getResults(school.id);
+  // Basic listings never show exam results: those come from the school.
+  const results = isBasicListing(school) ? [] : await getResults(school.id);
 
   return (
-    <SchoolProfileView school={school} results={results}>
+    <SchoolProfileView school={school} results={results} basic={isBasicListing(school)}>
       <TrackView schoolId={school.id} />
       <section id="contact" aria-labelledby="contact-heading" className={sectionClass}>
         <div className="rounded-2xl bg-leaf-soft/60 p-6 sm:p-8">

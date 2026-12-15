@@ -41,7 +41,11 @@ export default function SchoolPreviewPage() {
       <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
         <span>
           Preview of <strong>{school.name}</strong>:{" "}
-          {school.status === "published" ? "this school is live." : "parents can't see this draft yet."}
+          {school.status === "published"
+            ? "this school is live."
+            : school.status === "listed"
+              ? "parents see only a basic listing (no fees, results, notices, subjects or uniform lists)."
+              : "parents can't see this draft yet."}
         </span>
         <Link href="/admin/schools" className="font-medium underline">
           Back to schools

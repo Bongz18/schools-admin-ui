@@ -58,7 +58,11 @@ const FAQ = [
   { q: "Is it really free?", a: "Yes. There is no charge to be listed on SchoolSpot." },
   {
     q: "Who sees our profile before it goes live?",
-    a: "Only you. The preview link is private, and nothing is published until you approve it.",
+    a: "Only you. The preview link is private, and your full profile (fees, results, highlights and notices) is published only after you approve it.",
+  },
+  {
+    q: "Why is our school already listed?",
+    a: "Some schools have a basic listing built from public information: name, area, type of school and public contact details, with no fees or results. It is clearly marked as not yet confirmed by the school. Confirm your details to turn it into a full, verified profile, or ask us to correct or remove it.",
   },
   {
     q: "Can we update or remove our profile later?",

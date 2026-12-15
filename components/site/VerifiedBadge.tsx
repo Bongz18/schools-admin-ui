@@ -23,12 +23,26 @@ export function monthYear(iso: string | null) {
 }
 
 // The badge under a school's name on its profile.
-export default function VerifiedBadge({ verified, verifiedAt }: { verified: boolean; verifiedAt: string | null }) {
+export default function VerifiedBadge({
+  verified,
+  verifiedAt,
+  basic = false,
+}: {
+  verified: boolean;
+  verifiedAt: string | null;
+  basic?: boolean;
+}) {
   if (!verified) {
     return (
       <p className="inline-flex items-center gap-2 rounded-full border border-line bg-paper px-3.5 py-1.5 text-sm text-granite">
         <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-granite/50" />
-        Details from public sources, not yet confirmed by the school
+        {basic ? (
+          <span>
+            <span className="font-semibold text-ink">Basic listing.</span> From public sources, not yet confirmed by the school
+          </span>
+        ) : (
+          "Details from public sources, not yet confirmed by the school"
+        )}
       </p>
     );
   }
