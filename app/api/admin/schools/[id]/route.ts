@@ -3,7 +3,8 @@ import { requireAdmin, writeAuditLog } from "@/lib/adminAuth";
 import { cleanFeeGroups } from "@/lib/fees";
 
 // Admin-only: edit a school's details, mark them verified, and publish or hide the school.
-// A school can only be published once it has been verified. Every change is audit-logged.
+// A school can only be published (full profile) once it has been verified. A basic listing ("listed")
+// needs no verification: it shows only directory facts from public sources. Every change is audit-logged.
 
 type FieldRule =
   | { kind: "text"; max: number }
@@ -231,7 +232,7 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
     if (body.verified && !current.verified) update.verified_at = new Date().toISOString();
     if (!body.verified) update.verified_at = null;
   }
-  if (body.status === "published" || body.status === "draft") update.status = body.status;
+  if (body.status === "published" || body.status === "draft" || body.status === "listed") update.status = body.status;
 
   const nextVerified = (update.verified ?? current.verified) as boolean;
   const nextStatus = (update.status ?? current.status) as string;

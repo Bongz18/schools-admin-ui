@@ -115,6 +115,7 @@ export default function SchoolsPage() {
 
   const filtered = schools.filter((school) => school.name.toLowerCase().includes(search.toLowerCase()));
   const publishedCount = schools.filter((s) => s.status === "published").length;
+  const listedCount = schools.filter((s) => s.status === "listed").length;
   const verifiedCount = schools.filter((s) => s.verified).length;
 
   return (
@@ -123,7 +124,7 @@ export default function SchoolsPage() {
         <div>
           <h1 className="text-3xl font-bold text-slate-900">Schools</h1>
           <p className="mt-1 text-sm text-slate-600">
-            {schools.length} schools · {verifiedCount} verified · {publishedCount} live on SchoolSpot · views,
+            {schools.length} schools · {verifiedCount} verified · {publishedCount} live on SchoolSpot · {listedCount} basic listings · views,
             compares and contact clicks are for the last 30 days
           </p>
         </div>
@@ -140,7 +141,9 @@ export default function SchoolsPage() {
         Check a school&apos;s details with the school first, then click <strong>Mark verified</strong>. Only verified
         schools can be published. Use <strong>Preview</strong> to see a draft exactly as parents will, and{" "}
         <strong>Copy school link</strong> to send the school a private link so it can check its profile before you
-        publish.
+        publish. <strong>Basic listing</strong> shows an unverified school with only its name, area, type, levels,
+        highlights and contacts (no fees, results, notices, subjects or uniform lists). Only use it for schools we have
+        not promised to keep private.
       </p>
 
       {loading ? (
@@ -168,6 +171,7 @@ export default function SchoolsPage() {
               {filtered.map((school) => {
                 const busy = savingId === school.id;
                 const live = school.status === "published";
+                const listed = school.status === "listed";
                 return (
                   <tr key={school.id} className="border-t border-slate-200 align-top">
                     <td className="px-4 py-3">
@@ -191,6 +195,10 @@ export default function SchoolsPage() {
                       {live && school.slug ? (
                         <a href={`/schools/${school.slug}`} target="_blank" rel="noopener noreferrer" className="text-sky-700 underline">
                           Live
+                        </a>
+                      ) : listed && school.slug ? (
+                        <a href={`/schools/${school.slug}`} target="_blank" rel="noopener noreferrer" className="text-amber-700 underline">
+                          Basic listing
                         </a>
                       ) : (
                         <span className="text-slate-500">Hidden draft</span>
@@ -234,6 +242,22 @@ export default function SchoolsPage() {
                         >
                           {school.verified ? "Unverify" : "Mark verified"}
                         </button>
+                        {!live && (
+                          <button
+                            type="button"
+                            disabled={busy}
+                            onClick={() =>
+                              listed
+                                ? update(school, { status: "draft" }, "Basic listing hidden")
+                                : window.confirm(
+                                    `Show a basic listing for ${school.name}? Parents will see its name, area, type, levels, highlights and contacts, but no fees or results. Only do this if we have not promised the school to keep it private.`,
+                                  ) && update(school, { status: "listed" }, "Basic listing shown")
+                            }
+                            className="rounded border border-amber-300 px-2 py-1 text-xs font-medium text-amber-800 hover:bg-amber-50 disabled:opacity-50"
+                          >
+                            {listed ? "Hide listing" : "Basic listing"}
+                          </button>
+                        )}
                         <button
                           type="button"
                           disabled={busy || (!school.verified && !live)}

@@ -7,16 +7,18 @@ import { useCompareList } from "@/lib/compare";
 import {
   BOARDING_LABELS,
   GENDER_LABELS,
+  PUBLIC_STATUSES,
   SCHOOL_COLUMNS,
   TYPE_LABELS,
   type School,
-  feeSummary,
+  forPublic,
+  listFeeLine,
   locationLine,
   schoolHref,
 } from "@/lib/schools";
 
 const ROWS: { label: string; value: (s: School) => string | null }[] = [
-  { label: "Fees", value: (s) => feeSummary(s) },
+  { label: "Fees", value: (s) => listFeeLine(s) },
   { label: "Location", value: (s) => locationLine(s) },
   { label: "Levels", value: (s) => s.levels },
   {
@@ -28,7 +30,7 @@ const ROWS: { label: string; value: (s: School) => string | null }[] = [
   { label: "Type of school", value: (s) => (s.school_type ? TYPE_LABELS[s.school_type] ?? s.school_type : null) },
   { label: "Religious ethos", value: (s) => s.religion },
   { label: "Founded", value: (s) => s.founded },
-  { label: "Details checked by school", value: (s) => (s.verified ? "Yes" : "Not yet") },
+  { label: "Details checked by school", value: (s) => (s.verified ? "Yes" : "Not yet (basic listing from public sources)") },
 ];
 
 export default function ComparePage() {
@@ -45,9 +47,9 @@ export default function ComparePage() {
         return;
       }
       setLoading(true);
-      const { data } = await supabase.from("schools").select(SCHOOL_COLUMNS).in("id", ids).eq("status", "published");
+      const { data } = await supabase.from("schools").select(SCHOOL_COLUMNS).in("id", ids).in("status", PUBLIC_STATUSES);
       if (cancelled) return;
-      const rows = (data ?? []) as unknown as School[];
+      const rows = ((data ?? []) as unknown as School[]).map(forPublic);
       setSchools(ids.map((id) => rows.find((s) => s.id === id)).filter((s): s is School => !!s));
       setLoading(false);
     };

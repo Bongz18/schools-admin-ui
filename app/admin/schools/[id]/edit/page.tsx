@@ -211,7 +211,11 @@ export default function EditSchoolPage() {
         <div>
           <h1 className="text-3xl font-bold text-slate-900">Edit {school.name}</h1>
           <p className="mt-1 text-sm text-slate-600">
-            {school.status === "published" ? "This school is live. Changes show on SchoolSpot within a minute." : "Hidden draft."}
+            {school.status === "published"
+              ? "This school is live. Changes show on SchoolSpot within a minute."
+              : school.status === "listed"
+                ? "Basic listing: parents see the name, area, type, levels, highlights and contacts. Fees, results, notices, subjects and uniform lists stay hidden until you publish the full profile."
+                : "Hidden draft."}
           </p>
         </div>
         <Link href={`/admin/schools/${school.id}/preview`} className="text-sm text-sky-700 underline">

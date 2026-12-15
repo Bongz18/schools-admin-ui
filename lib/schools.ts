@@ -92,6 +92,38 @@ export type School = {
 export const SCHOOL_COLUMNS =
   "id,slug,name,school_type,city,suburb,address,contacts,social_links,highlights,notice,awards,subjects,requirements,province,levels,gender,gender_note,boarding,curriculum,religion,founded,fees_text,fee_groups,fee_currency,fee_term_min_usd,fee_term_max_usd,fees_source,website,phone,email,description,verified,verified_at,status,updated_at";
 
+/**
+ * Statuses parents can see. "published" = the school approved its full profile.
+ * "listed" = a basic listing from public sources (name, area, type, contacts), shown before
+ * the school has confirmed anything. Fees, results and the school's own lists stay hidden.
+ */
+export const PUBLIC_STATUSES = ["published", "listed"];
+
+export function isBasicListing(school: Pick<School, "status">) {
+  return school.status === "listed";
+}
+
+/**
+ * What the public pages may show. A basic listing drops everything that should come from the
+ * school itself: fees, notices, awards, subjects and uniform lists. (Exam results are kept out by
+ * the database rules.)
+ */
+export function forPublic<T extends Partial<School> & Pick<School, "status">>(school: T): T {
+  if (!isBasicListing(school)) return school;
+  return {
+    ...school,
+    fee_groups: null,
+    fees_text: null,
+    fee_term_min_usd: null,
+    fee_term_max_usd: null,
+    fees_source: null,
+    notice: null,
+    awards: null,
+    subjects: null,
+    requirements: null,
+  };
+}
+
 /** One exam result for one year, as supplied by the school. */
 export type ExamResult = {
   year: number;
@@ -190,6 +222,13 @@ export function feeSummary(school: Pick<School, "fee_term_min_usd" | "fee_term_m
   return "Fees not listed yet";
 }
 
+/** Fee line for lists and cards. Basic listings never show fees, so parents are told to ask. */
+export function listFeeLine(
+  school: Pick<School, "status" | "fee_term_min_usd" | "fee_term_max_usd" | "fees_text">,
+) {
+  return isBasicListing(school) ? "Fees: ask the school" : feeSummary(school);
+}
+
 export function locationLine(school: Pick<School, "suburb" | "city">) {
   return [school.suburb, school.city].filter(Boolean).join(", ") || "Location not listed yet";
 }
@@ -261,7 +300,8 @@ export function applyFilters(schools: School[], filters: SchoolFilters) {
   if (filters.sort === "fee") {
     result.sort((a, b) => (a.fee_term_min_usd ?? Infinity) - (b.fee_term_min_usd ?? Infinity));
   } else {
-    result.sort((a, b) => a.name.localeCompare(b.name));
+    // Schools that confirmed their details come first, then basic listings, each by name.
+    result.sort((a, b) => Number(b.verified) - Number(a.verified) || a.name.localeCompare(b.name));
   }
   return result;
 }

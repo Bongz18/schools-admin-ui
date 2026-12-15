@@ -6,11 +6,13 @@ import {
   CURRICULUM_OPTIONS,
   FEE_OPTIONS,
   GENDER_LABELS,
+  PUBLIC_STATUSES,
   SCHOOL_COLUMNS,
   type School,
   applyFilters,
   SECTOR_OPTIONS,
-  feeSummary,
+  forPublic,
+  listFeeLine,
   formatUsd,
   locationLine,
   readFilters,
@@ -36,10 +38,10 @@ export default async function SchoolsPage({
   const { data, error } = await publicSupabase()
     .from("schools")
     .select(SCHOOL_COLUMNS)
-    .eq("status", "published")
+    .in("status", PUBLIC_STATUSES)
     .limit(1000);
 
-  const all = (data ?? []) as unknown as School[];
+  const all = ((data ?? []) as unknown as School[]).map(forPublic);
   const schools = applyFilters(all, filters);
   const cities = Array.from(new Set(["Harare", ...all.map((s) => s.city).filter((c): c is string => !!c)])).sort();
   const hasFilters = Object.entries(filters).some(([key, value]) => key !== "sort" && value);
@@ -137,6 +139,13 @@ export default async function SchoolsPage({
           ? "Schools couldn't be loaded just now. Refresh the page to try again."
           : `${schools.length} ${schools.length === 1 ? "school" : "schools"}${hasFilters ? " match your search" : ""}`}
       </p>
+      {all.some((s) => !s.verified) && (
+        <p className="mt-1 text-sm text-granite">
+          <span className="font-medium text-leaf">Verified</span> schools have confirmed their own details, fees and
+          results. <span className="font-medium text-ink/80">Basic listings</span> come from public sources, so check
+          with the school.
+        </p>
+      )}
 
       {schools.length > 0 ? (
         <ul className="mt-4 divide-y divide-line border-y border-line">
@@ -153,11 +162,13 @@ export default async function SchoolsPage({
                   </Link>
                   <p className="mt-1 text-[0.95rem] text-granite">
                     {locationLine(school)}
-                    {school.verified && (
+                    {school.verified ? (
                       <span className="ml-3 inline-flex items-center gap-1.5 align-middle text-sm font-medium text-leaf">
                         <VerifiedSeal className="h-4 w-4" />
                         Verified
                       </span>
+                    ) : (
+                      <span className="ml-3 align-middle text-sm text-granite/80">Basic listing</span>
                     )}
                   </p>
                   <ul className="mt-3 flex flex-wrap gap-2 text-sm">
@@ -176,7 +187,7 @@ export default async function SchoolsPage({
                 </div>
               </div>
               <div className="flex shrink-0 items-center gap-4 pl-16 sm:flex-col sm:items-end sm:gap-3 sm:pl-0">
-                <p className="font-medium text-ink">{feeSummary(school)}</p>
+                <p className="font-medium text-ink">{listFeeLine(school)}</p>
                 <CompareToggle schoolId={school.id} />
               </div>
             </li>
@@ -190,7 +201,7 @@ export default async function SchoolsPage({
             </h2>
             <p className="mt-3 max-w-lg text-ink/75">
               {all.length === 0
-                ? "We add each school once it has checked and approved its own profile."
+                ? "We add schools as they confirm their details with us."
                 : "Try a higher fee limit, or remove one of the filters."}
             </p>
           </div>

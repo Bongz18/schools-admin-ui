@@ -54,6 +54,7 @@ export default async function SchoolPreviewLinkPage({ params }: { params: Promis
   if (!preview) notFound();
   const { school, results } = preview;
   const live = school.status === "published";
+  const basic = school.status === "listed";
 
   return (
     <>
@@ -62,7 +63,9 @@ export default async function SchoolPreviewLinkPage({ params }: { params: Promis
           <p className="font-semibold">
             {live
               ? `This is ${school.name}'s live profile on SchoolSpot Zimbabwe.`
-              : `Private preview of ${school.name}'s profile. It is not public yet.`}
+              : basic
+                ? `Private preview of ${school.name}'s full profile. Parents currently see only a basic listing (name, area and public contacts, no fees). The full profile goes live once you approve it.`
+                : `Private preview of ${school.name}'s profile. It is not public yet.`}
           </p>
           <p className="text-white/80">
             Please check every detail. To approve it or ask for changes, reply to our email or write to{" "}

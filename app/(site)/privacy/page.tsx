@@ -55,9 +55,10 @@ export default function PrivacyPage() {
 
       <LegalSection title="Schools">
         <p>
-          We publish the details schools give us for their profiles. We list general school contact addresses (such as
+          We publish the details schools give us for their profiles. Some schools also have a basic listing built from
+          public information (such as the school&apos;s own website), marked as not yet confirmed by the school. We list general school contact addresses (such as
           admissions or bursar addresses) rather than the names of individual staff. We keep our correspondence with schools
-          so that profiles stay accurate, and we remove a school&apos;s profile when it asks us to.
+          so that profiles stay accurate, and we correct or remove a school&apos;s profile or listing when it asks us to.
         </p>
       </LegalSection>
 
