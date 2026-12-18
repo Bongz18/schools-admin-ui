@@ -41,7 +41,9 @@ export function accountingParts(amount: number | null, currency: string | null) 
 
 /** The lowest amount in the first group (the base fee; later groups are usually add-ons like boarding). */
 export function lowestBaseFee(groups: FeeGroup[]) {
-  const amounts = (groups[0]?.rows ?? []).flatMap((row) => row.amounts).filter((n): n is number => n != null);
+  const amounts = (groups[0]?.rows ?? [])
+    .filter((row) => !/^total/i.test(row.label.trim()))
+    .flatMap((row) => row.amounts).filter((n): n is number => n != null);
   return amounts.length ? Math.min(...amounts) : null;
 }
 
