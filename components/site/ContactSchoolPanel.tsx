@@ -1,5 +1,6 @@
 "use client";
 
+import { parsePhones } from "@/lib/phones";
 import { trackSchoolEvent, type SchoolEventType } from "@/lib/track";
 import {
   PREMIUM_CARD,
@@ -71,12 +72,18 @@ export default function ContactSchoolPanel({
   phone: string | null;
   website: string | null;
 }) {
-  const tel = phone ? telHref(phone) : null;
+  const phoneGroups = parsePhones(phone);
+  const phoneCount = phoneGroups.reduce((n, g) => n + g.numbers.filter((x) => x.href).length, 0);
+  // One plain number: the whole card dials it. Several (or labelled) numbers: a card listing each one.
+  const singlePhone =
+    phoneCount === 1 && phoneGroups.length === 1 && !phoneGroups[0].label ? phoneGroups[0].numbers[0] : null;
+  const showPhoneList = phoneCount > 0 && !singlePhone;
   const track = (type: SchoolEventType) => () => trackSchoolEvent(schoolId, type);
 
   const buttons: { key: string; href: string; label: string; detail: string; type: SchoolEventType; external?: boolean }[] = [];
   if (email) buttons.push({ key: "email", href: mailtoHref(email, schoolName), label: "Email the school", detail: email, type: "contact_email" });
-  if (tel && phone) buttons.push({ key: "phone", href: tel, label: "Call the school", detail: phone, type: "contact_phone" });
+  if (singlePhone?.href)
+    buttons.push({ key: "phone", href: singlePhone.href, label: "Call the school", detail: singlePhone.display, type: "contact_phone" });
   if (website)
     buttons.push({
       key: "web",
@@ -87,14 +94,82 @@ export default function ContactSchoolPanel({
       external: true,
     });
 
-  if (!buttons.length) {
+  const cardDecor = (
+    <>
+      <span className={PREMIUM_FRAME} aria-hidden="true" />
+      <span className={PREMIUM_SHEEN} aria-hidden="true" />
+      <span className={PREMIUM_CORNER_TL} aria-hidden="true" />
+      <span className={PREMIUM_CORNER_BR} aria-hidden="true" />
+    </>
+  );
+
+  const phoneList = showPhoneList ? (
+    <li key="phone">
+      <div className={`${PREMIUM_CARD} px-5 pb-5 pt-6`}>
+        {cardDecor}
+        <span className="flex items-center gap-3">
+          <span aria-hidden="true" className={`${PREMIUM_ROUNDEL} h-9 w-9 group-hover:scale-110`}>
+            <ContactIcon kind="phone" />
+          </span>
+          <span className="font-display text-[1.15rem] leading-snug text-ink">Call the school</span>
+        </span>
+        <span aria-hidden="true" className="mt-4 block h-px w-8 bg-brass/50 transition-all duration-300 group-hover:w-14" />
+        <dl className="mt-3 space-y-3.5">
+          {phoneGroups.map((group, i) => (
+            <div key={i}>
+              {(group.label || group.note) && (
+                <dt className="mb-1 text-[0.7rem] font-semibold uppercase tracking-[0.14em] text-brass">
+                  {group.label}
+                  {group.note && (
+                    <span className="ml-1 font-normal normal-case tracking-normal text-granite">
+                      {group.label ? `(${group.note})` : group.note}
+                    </span>
+                  )}
+                </dt>
+              )}
+              <dd>
+                <ul className="space-y-1">
+                  {group.numbers.map((number, j) => (
+                    <li key={j}>
+                      {number.href ? (
+                        <a
+                          href={number.href}
+                          onClick={track("contact_phone")}
+                          aria-label={`Call ${group.label ? `${group.label} ` : ""}${number.display}`}
+                          className="group/num inline-flex items-center gap-2 whitespace-nowrap rounded-sm text-[0.95rem] tabular-nums text-ink transition-colors hover:text-brass focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brass"
+                        >
+                          {number.display}
+                          <span
+                            aria-hidden="true"
+                            className={`${PREMIUM_ROUNDEL} h-5 w-5 text-[0.65rem] group-hover/num:bg-brass group-hover/num:text-white`}
+                          >
+                            →
+                          </span>
+                        </a>
+                      ) : (
+                        <span className="whitespace-nowrap text-[0.95rem] tabular-nums text-ink">{number.display}</span>
+                      )}
+                    </li>
+                  ))}
+                </ul>
+              </dd>
+            </div>
+          ))}
+        </dl>
+      </div>
+    </li>
+  ) : null;
+
+  if (!buttons.length && !phoneList) {
     return <p className="text-granite">We don&apos;t have contact details for this school yet.</p>;
   }
 
   return (
     <div>
       <ul className="grid gap-4 sm:grid-cols-3">
-        {buttons.map((button) => (
+        {buttons.map((button, index) => [
+          showPhoneList && index === (email ? 1 : 0) ? phoneList : null,
+          
           <li key={button.key}>
             <a
               href={button.href}
@@ -102,10 +177,7 @@ export default function ContactSchoolPanel({
               {...(button.external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
               className={`${PREMIUM_CARD} px-5 pb-5 pt-6 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brass`}
             >
-              <span className={PREMIUM_FRAME} aria-hidden="true" />
-              <span className={PREMIUM_SHEEN} aria-hidden="true" />
-              <span className={PREMIUM_CORNER_TL} aria-hidden="true" />
-              <span className={PREMIUM_CORNER_BR} aria-hidden="true" />
+              {cardDecor}
               <span className="flex items-center gap-3">
                 <span aria-hidden="true" className={`${PREMIUM_ROUNDEL} h-9 w-9 group-hover:scale-110`}>
                   <ContactIcon kind={button.key} />
@@ -114,7 +186,7 @@ export default function ContactSchoolPanel({
               </span>
               <span aria-hidden="true" className="mt-4 block h-px w-8 bg-brass/50 transition-all duration-300 group-hover:w-14" />
               <span className="mt-3 flex items-end justify-between gap-3">
-                <span className="break-all text-sm text-granite">{button.detail}</span>
+                <span className="min-w-0 text-sm text-granite [overflow-wrap:anywhere]">{button.detail}</span>
                 <span
                   aria-hidden="true"
                   className={`${PREMIUM_ROUNDEL} mr-2 h-8 w-8 text-sm group-hover:translate-x-0.5 group-hover:bg-brass group-hover:text-white`}
@@ -123,8 +195,9 @@ export default function ContactSchoolPanel({
                 </span>
               </span>
             </a>
-          </li>
-        ))}
+          </li>,
+        ])}
+        {showPhoneList && buttons.length === (email ? 1 : 0) ? phoneList : null}
       </ul>
       <p className="mt-5 text-sm leading-relaxed text-granite">
         Your message goes straight to {schoolName}. SchoolSpot doesn&apos;t see or keep it. Contacting a school is not an
