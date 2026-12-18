@@ -21,6 +21,23 @@ export function BasicListingFees({ schoolName }: { schoolName: string }) {
   );
 }
 
+// Shown on a basic listing in place of the exam results table: results only appear once the school confirms them.
+export function BasicListingResults({ schoolName }: { schoolName: string }) {
+  return (
+    <section aria-labelledby="results" className={sectionClass}>
+      <SectionTitle
+        id="results"
+        title="Exam results"
+        lede="Shown once the school has confirmed its results with us."
+      />
+      <p className="mt-4 max-w-2xl text-ink/80">
+        We only show pass rates that the school has confirmed, so you can rely on them. Until {schoolName} confirms its
+        results, please ask the school directly, using the contact details on this page.
+      </p>
+    </section>
+  );
+}
+
 // A short note for the school itself: how to turn this basic listing into a full, verified profile.
 export function ClaimListingPanel({ schoolName }: { schoolName: string }) {
   return (
@@ -31,8 +48,12 @@ export function ClaimListingPanel({ schoolName }: { schoolName: string }) {
           Are you from {schoolName}?
         </h2>
         <p className="mt-3 max-w-2xl text-ink/80">
-          This is a basic listing from public information. Confirm your details and we&apos;ll add your fees, exam
-          results, notices and the verified seal. You check a private preview first, and it&apos;s free.
+          Parents are looking at this page. Confirm your profile to show your exam results and fees, which we only
+          publish once a school confirms them.
+        </p>
+        <p className="mt-2 max-w-2xl text-ink/80">
+          You also get notices for enrolment and open days, and the verified seal. You check a private preview first,
+          and it&apos;s free.
         </p>
         <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-3">
           <Link

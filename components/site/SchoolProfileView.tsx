@@ -13,7 +13,7 @@ import SocialLinks from "@/components/site/SocialLinks";
 import SubjectsSection from "@/components/site/SubjectsSection";
 import RequirementsSection from "@/components/site/RequirementsSection";
 import VerifiedBadge from "@/components/site/VerifiedBadge";
-import { BasicListingFees, ClaimListingPanel } from "@/components/site/BasicListingPanels";
+import { BasicListingFees, BasicListingResults, ClaimListingPanel } from "@/components/site/BasicListingPanels";
 import { sectionClass } from "@/lib/ui";
 import SectionTitle from "@/components/site/SectionTitle";
 
@@ -185,7 +185,7 @@ export default function SchoolProfileView({
 
           <RequirementsSection sections={school.requirements ?? []} verified={school.verified} />
 
-          <ExamResultsSection results={results} />
+          {basic ? <BasicListingResults schoolName={school.name} /> : <ExamResultsSection results={results} />}
 
           <section aria-labelledby="about" className={sectionClass}>
             <SectionTitle id="about" title="About the school" />
