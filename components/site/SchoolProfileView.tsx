@@ -1,4 +1,5 @@
 import type { ExamResult, School } from "@/lib/schools";
+import { parsePhones } from "@/lib/phones";
 import { BOARDING_LABELS, GENDER_LABELS, TYPE_LABELS, activeNotice, locationLine } from "@/lib/schools";
 import AwardsSection from "@/components/site/AwardsSection";
 import NoticeBanner from "@/components/site/NoticeBanner";
@@ -58,7 +59,37 @@ export default function SchoolProfileView({
     const fullAddress = [school.address, school.suburb, school.city].filter(Boolean).join(", ");
     contactRows.push({ label: "Address", value: fullAddress });
   }
-  if (school.phone) contactRows.push({ label: "Phone", value: school.phone });
+  const phoneGroups = parsePhones(school.phone);
+  if (phoneGroups.length)
+    contactRows.push({
+      label: "Phone",
+      value: (
+        <span className="mt-1 block space-y-2">
+          {phoneGroups.map((group, i) => (
+            <span key={i} className="block">
+              {(group.label || group.note) && (
+                <span className="block text-[0.78rem] text-granite">
+                  {[group.label, group.note && (group.label ? `(${group.note})` : group.note)].filter(Boolean).join(" ")}
+                </span>
+              )}
+              {group.numbers.map((number, j) =>
+                number.href ? (
+                  <a
+                    key={j}
+                    href={number.href}
+                    className="block w-fit whitespace-nowrap tabular-nums underline decoration-line underline-offset-4 hover:decoration-leaf"
+                  >
+                    {number.display}
+                  </a>
+                ) : (
+                  <span key={j} className="block whitespace-nowrap tabular-nums">{number.display}</span>
+                ),
+              )}
+            </span>
+          ))}
+        </span>
+      ),
+    });
   if (school.email)
     contactRows.push({
       label: "Email",
