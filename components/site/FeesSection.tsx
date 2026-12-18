@@ -10,7 +10,10 @@ import SectionTitle from "@/components/site/SectionTitle";
 export default function FeesSection({ school }: { school: School }) {
   const groups = school.fee_groups ?? [];
   const currency = school.fee_currency;
-  const base = lowestBaseFee(groups);
+  // The "From … a term" tag uses the admin's "Lowest fee per term" when it is set: a fee table can
+  // hold one-off add-ons (e.g. a US$7 school ID) that are lower than any real termly fee.
+  const setMin = school.fee_term_min_usd != null ? Number(school.fee_term_min_usd) : null;
+  const base = setMin != null && Number.isFinite(setMin) && setMin > 0 ? setMin : lowestBaseFee(groups);
 
   let summary: string | null = null;
   if (base != null) summary = `From ${formatAmount(base, currency)} a term`;
