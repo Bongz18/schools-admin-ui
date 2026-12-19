@@ -20,51 +20,30 @@ export default function CompareToggle({ schoolId, size = "sm" }: { schoolId: str
     trackSchoolEvent(schoolId, "compare_add");
   };
 
-  // "xs" is the quiet outlined button used in the Find a school list.
-  if (size === "xs") {
-    return (
-      <button
-        type="button"
-        onClick={handleClick}
-        aria-pressed={selected}
-        aria-label={selected ? "Added to compare" : "Add to compare"}
-        className={`inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-3.5 py-1.5 text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-leaf ${
-          selected ? "border-leaf bg-leaf text-white" : "border-leaf/35 bg-white text-leaf hover:border-leaf"
-        }`}
-      >
-        <svg viewBox="0 0 16 16" aria-hidden="true" className="h-3 w-3 shrink-0">
-          {selected ? (
-            <path d="M3 8.5l3 3 7-7" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
-          ) : (
-            <path d="M8 3v10M3 8h10" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" />
-          )}
-        </svg>
-        {selected ? "Added" : "Compare"}
-      </button>
-    );
-  }
-
-  const base = size === "md" ? "px-5 py-2.5 text-[0.95rem]" : "px-4 py-2 text-sm";
-
+  // One button everywhere on the site: a small "+ Compare" in the brand green, on one line.
+  // Once added it turns pale green with a tick and reads "Added". The size prop is kept so older
+  // calls still work; "md" is just a touch larger for the school page header.
+  const pad = size === "md" ? "px-4 py-2 text-[0.95rem]" : "px-3.5 py-1.5 text-sm";
   return (
     <button
       type="button"
       onClick={handleClick}
       aria-pressed={selected}
-      className={`${base} inline-flex items-center gap-2 rounded-full border font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-leaf ${
+      aria-label={selected ? "Added to compare" : "Add to compare"}
+      className={`${pad} inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-leaf ${
         selected
           ? "border-leaf/30 bg-leaf-soft text-leaf hover:border-leaf"
           : "border-leaf bg-leaf text-white shadow-[0_6px_16px_-8px_rgba(18,48,31,0.6)] hover:bg-leaf-dark"
       }`}
     >
-      <svg viewBox="0 0 16 16" aria-hidden="true" className="h-3.5 w-3.5 shrink-0">
+      <svg viewBox="0 0 16 16" aria-hidden="true" className="h-3 w-3 shrink-0">
         {selected ? (
-          <path d="M3 8.5l3 3 7-7" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+          <path d="M3 8.5l3 3 7-7" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
         ) : (
-          <path d="M8 3v10M3 8h10" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+          <path d="M8 3v10M3 8h10" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" />
         )}
       </svg>
-      {selected ? "Added to compare" : "Add to compare"}
+      {selected ? "Added" : "Compare"}
     </button>
   );
 }
