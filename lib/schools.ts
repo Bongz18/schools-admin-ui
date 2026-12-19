@@ -237,6 +237,25 @@ export function schoolHref(school: Pick<School, "slug" | "id">) {
   return `/schools/${school.slug ?? school.id}`;
 }
 
+// Region line shown with each city (home page cards and the Find a school header).
+export const CITY_REGION: Record<string, string> = {
+  Harare: "Harare Province",
+  Bulawayo: "Matabeleland",
+  Gweru: "Midlands",
+};
+
+// Filters that live in the Filters panel (search text, city and sort are handled separately).
+export const PANEL_FILTER_KEYS = ["gender", "boarding", "sector", "maxfee", "curriculum"] as const;
+
+// Builds a /schools link from the current filters, with some values changed or removed.
+export function schoolsHref(filters: SchoolFilters, changes: Partial<Record<keyof SchoolFilters, string | undefined>> = {}) {
+  const merged: Record<string, string | undefined> = { ...filters, ...changes };
+  const params = new URLSearchParams();
+  for (const [key, value] of Object.entries(merged)) if (value) params.set(key, value);
+  const query = params.toString();
+  return query ? `/schools?${query}` : "/schools";
+}
+
 export type SchoolFilters = {
   q?: string;
   city?: string;
