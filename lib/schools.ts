@@ -223,6 +223,17 @@ export function feeSummary(school: Pick<School, "fee_term_min_usd" | "fee_term_m
 }
 
 /** Fee line for lists and cards. Basic listings never show fees, so parents are told to ask. */
+// Short fee line for the Find a school list: "From US$2,400" plus "a term" (the full range is on the profile).
+export function listFeeShort(
+  school: Pick<School, "status" | "fee_term_min_usd" | "fee_term_max_usd" | "fees_text">,
+): { amount: string; suffix: string | null } {
+  if (isBasicListing(school)) return { amount: "Fees: ask the school", suffix: null };
+  const min = school.fee_term_min_usd;
+  const max = school.fee_term_max_usd;
+  if (min != null) return { amount: `${max != null && max > min ? "From " : ""}${formatUsd(min)}`, suffix: "a term" };
+  return { amount: feeSummary(school), suffix: null };
+}
+
 export function listFeeLine(
   school: Pick<School, "status" | "fee_term_min_usd" | "fee_term_max_usd" | "fees_text">,
 ) {
