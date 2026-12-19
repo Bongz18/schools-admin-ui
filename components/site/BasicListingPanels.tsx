@@ -55,20 +55,22 @@ export function ClaimListingPanel({ schoolName }: { schoolName: string }) {
           You also get notices for enrolment and open days, and the verified seal. You check a private preview first,
           and it&apos;s free.
         </p>
-        <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-3">
+        <div className="mt-5">
           <Link
             href="/for-schools"
-            className="rounded-full bg-leaf px-5 py-2.5 text-sm font-semibold text-white ring-1 ring-brass/60 hover:bg-leaf-dark"
+            className="inline-block rounded-full bg-leaf px-5 py-2.5 text-sm font-semibold text-white ring-1 ring-brass/60 hover:bg-leaf-dark"
           >
             Get your profile verified
           </Link>
+        </div>
+        <div className="mt-4 flex flex-wrap items-center gap-x-6 gap-y-2">
           <a
             href={WHATSAPP_URL}
             target="_blank"
             rel="noopener noreferrer"
             className="text-sm font-semibold text-leaf underline decoration-leaf/30 underline-offset-4 hover:decoration-leaf"
           >
-            WhatsApp us: +263 78 496 1108
+            WhatsApp us
           </a>
           <a
             href={`mailto:schoolspotzw@gmail.com?subject=${encodeURIComponent(`${schoolName}: verify our SchoolSpot listing`)}`}
