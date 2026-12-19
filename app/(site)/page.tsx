@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { publicSupabase } from "@/lib/supabaseServer";
-import { BOARDING_LABELS, CITY_REGION, FEE_OPTIONS, GENDER_LABELS, PUBLIC_STATUSES, forPublic, listFeeShort, formatUsd, locationLine } from "@/lib/schools";
+import { BOARDING_LABELS, cityProvinces, FEE_OPTIONS, GENDER_LABELS, PUBLIC_STATUSES, forPublic, listFeeShort, formatUsd, locationLine } from "@/lib/schools";
 import SchoolCrest from "@/components/site/SchoolCrest";
 import SentenceChoice from "@/components/site/SentenceChoice";
 import { VerifiedSeal } from "@/components/site/VerifiedBadge";
@@ -23,6 +23,7 @@ type FeaturedSchool = {
   name: string;
   suburb: string | null;
   city: string | null;
+  province: string | null;
   verified: boolean;
   status: string;
   gender: string | null;
@@ -36,29 +37,38 @@ type FeaturedSchool = {
 async function getHomeData() {
   const { data } = await publicSupabase()
     .from("schools")
-    .select("id,slug,name,suburb,city,verified,status,gender,boarding,curriculum,fee_term_min_usd,fee_term_max_usd,fees_text,updated_at")
+    .select("id,slug,name,suburb,city,province,verified,status,gender,boarding,curriculum,fee_term_min_usd,fee_term_max_usd,fees_text,updated_at")
     .in("status", PUBLIC_STATUSES)
     .order("verified", { ascending: false })
     .order("updated_at", { ascending: false });
   const schools = ((data ?? []) as unknown as FeaturedSchool[]).map(forPublic);
   const cityCounts = new Map<string, number>();
   for (const school of schools) if (school.city) cityCounts.set(school.city, (cityCounts.get(school.city) ?? 0) + 1);
-  return { featured: schools.filter((s) => s.slug).slice(0, 6), cityCounts };
+  // Only schools that have confirmed their own details are shown on the home page.
+  return { featured: schools.filter((s) => s.slug && s.verified).slice(0, 6), cityCounts, provinces: cityProvinces(schools), total: schools.length };
 }
 
 // Cities we are building listings for, in the order parents are most likely to look.
 const LAUNCH_CITIES = ["Harare", "Bulawayo", "Gweru"];
+const CITY_CARDS_SHOWN = 6;
 
 
 const HERO_POINTS = ["Fees and exam results in one place", "Details confirmed by the schools", "Free for parents, no sign-up"];
 
 export default async function HomePage() {
-  const { featured, cityCounts } = await getHomeData();
+  const { featured, cityCounts, provinces, total } = await getHomeData();
   const nextTerm = upcomingTerm();
   const cityOptions = Array.from(new Set([...LAUNCH_CITIES, ...cityCounts.keys()])).sort();
   // Browse by city shows only cities that have published schools, and only once there are two or more,
   // so the home page never shows empty "More schools are joining" cards.
-  const cities = Array.from(new Set([...LAUNCH_CITIES, ...cityCounts.keys()])).filter((city) => (cityCounts.get(city) ?? 0) > 0);
+  const allCities = Array.from(new Set([...LAUNCH_CITIES, ...cityCounts.keys()])).filter((city) => (cityCounts.get(city) ?? 0) > 0);
+  // Only the main cities show as cards (launch cities first, then the towns with the most schools), so the
+  // home page doesn't turn into a long list of towns. The rest are one tap away on Find a school.
+  const cities = [
+    ...LAUNCH_CITIES.filter((city) => allCities.includes(city)),
+    ...allCities.filter((city) => !LAUNCH_CITIES.includes(city)).sort((a, b) => (cityCounts.get(b) ?? 0) - (cityCounts.get(a) ?? 0)),
+  ].slice(0, CITY_CARDS_SHOWN);
+  const moreTowns = allCities.length - cities.length;
 
   return (
     <>
@@ -154,12 +164,10 @@ export default async function HomePage() {
             <div>
               <span aria-hidden="true" className="block h-px w-10 bg-brass" />
               <h2 id="featured" className="mt-4 font-display text-[2rem] leading-tight tracking-tight text-ink sm:text-[2.35rem]">
-                Schools on SchoolSpot
+                Verified schools
               </h2>
+              <p className="mt-2 max-w-xl text-granite">These schools have confirmed their own fees and details.</p>
             </div>
-            <Link href="/schools" className="font-semibold text-leaf underline decoration-leaf/30 underline-offset-4 hover:decoration-leaf">
-              Find a school →
-            </Link>
           </div>
           <ul className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {featured.map((school) => {
@@ -211,6 +219,12 @@ export default async function HomePage() {
               );
             })}
           </ul>
+          <Link
+            href="/schools"
+            className="mt-6 inline-flex items-center gap-2 font-semibold text-leaf underline decoration-leaf/30 underline-offset-4 hover:decoration-leaf"
+          >
+            Browse all {total} schools →
+          </Link>
         </section>
       )}
 
@@ -223,7 +237,7 @@ export default async function HomePage() {
         <ul className="mt-8 grid gap-4 sm:grid-cols-3 sm:gap-5">
           {cities.map((city) => {
             const count = cityCounts.get(city) ?? 0;
-            const region = CITY_REGION[city];
+            const region = provinces.get(city);
             const inner = (
               <>
                 <span className={PREMIUM_FRAME} aria-hidden="true" />
@@ -267,6 +281,14 @@ export default async function HomePage() {
             );
           })}
         </ul>
+        {moreTowns > 0 && (
+          <Link
+            href="/schools"
+            className="mt-6 inline-flex items-center gap-2 font-semibold text-leaf underline decoration-leaf/30 underline-offset-4 hover:decoration-leaf"
+          >
+            See schools in {moreTowns} more {moreTowns === 1 ? "town" : "towns"} →
+          </Link>
+        )}
       </section>
       )}
     </>

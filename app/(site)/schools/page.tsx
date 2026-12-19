@@ -3,7 +3,7 @@ import Link from "next/link";
 import { publicSupabase } from "@/lib/supabaseServer";
 import {
   BOARDING_LABELS,
-  CITY_REGION,
+  cityProvinces,
   CURRICULUM_OPTIONS,
   FEE_OPTIONS,
   GENDER_LABELS,
@@ -55,7 +55,7 @@ export default async function SchoolsPage({
   const cityCounts = new Map<string, number>();
   for (const s of all) if (s.city) cityCounts.set(s.city, (cityCounts.get(s.city) ?? 0) + 1);
   const cities = Array.from(cityCounts.keys()).sort();
-  const region = city ? CITY_REGION[city] ?? all.find((s) => s.city === city && s.province)?.province ?? null : null;
+  const region = city ? cityProvinces(all).get(city) ?? null : null;
 
   const activeCount = PANEL_FILTER_KEYS.filter((key) => filters[key]).length;
   const hasFilters = activeCount > 0 || !!filters.q;

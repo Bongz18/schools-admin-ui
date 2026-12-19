@@ -248,12 +248,31 @@ export function schoolHref(school: Pick<School, "slug" | "id">) {
   return `/schools/${school.slug ?? school.id}`;
 }
 
-// Region line shown with each city (home page cards and the Find a school header).
-export const CITY_REGION: Record<string, string> = {
-  Harare: "Harare Province",
-  Bulawayo: "Matabeleland",
-  Gweru: "Midlands",
-};
+// Province line shown with each city (home page cards and the Find a school header). Taken from the
+// schools' own province field, so every town gets one. Harare and Bulawayo are provinces of their own.
+export function provinceLabel(province: string | null | undefined) {
+  if (!province) return null;
+  return province === "Harare" || province === "Bulawayo" ? `${province} Province` : province;
+}
+
+// The province most of a city's schools are in (a few Harare-area schools sit in Mashonaland East).
+export function cityProvinces(schools: { city: string | null; province?: string | null }[]) {
+  const tally = new Map<string, Map<string, number>>();
+  for (const s of schools) {
+    if (!s.city || !s.province) continue;
+    const forCity = tally.get(s.city) ?? new Map<string, number>();
+    forCity.set(s.province, (forCity.get(s.province) ?? 0) + 1);
+    tally.set(s.city, forCity);
+  }
+  const result = new Map<string, string>();
+  for (const [city, counts] of tally) {
+    const [top] = Array.from(counts).sort((a, b) => b[1] - a[1]);
+    // A city that shares its name with a province belongs to it (Harare, Bulawayo).
+    const own = counts.has(city) ? city : top[0];
+    result.set(city, provinceLabel(own) as string);
+  }
+  return result;
+}
 
 // Filters that live in the Filters panel (search text, city and sort are handled separately).
 export const PANEL_FILTER_KEYS = ["gender", "boarding", "sector", "maxfee", "curriculum"] as const;

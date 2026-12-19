@@ -82,7 +82,7 @@ export default async function SchoolPage({ params }: { params: Promise<{ slug: s
   const results = isBasicListing(school) ? [] : await getResults(school.id);
 
   return (
-    <SchoolProfileView school={school} results={results} basic={isBasicListing(school)}>
+    <SchoolProfileView school={school} results={results} basic={isBasicListing(school)} publicPage>
       <TrackView schoolId={school.id} />
       <section id="contact" aria-labelledby="contact-heading" className={sectionClass}>
         <div className="rounded-2xl bg-leaf-soft/60 p-6 sm:p-8">
