@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { publicSupabase } from "@/lib/supabaseServer";
-import { BOARDING_LABELS, CITY_REGION, FEE_OPTIONS, GENDER_LABELS, PUBLIC_STATUSES, forPublic, listFeeShort, formatUsd, locationLine } from "@/lib/schools";
+import { BOARDING_LABELS, cityProvinces, FEE_OPTIONS, GENDER_LABELS, PUBLIC_STATUSES, forPublic, listFeeShort, formatUsd, locationLine } from "@/lib/schools";
 import SchoolCrest from "@/components/site/SchoolCrest";
 import SentenceChoice from "@/components/site/SentenceChoice";
 import { VerifiedSeal } from "@/components/site/VerifiedBadge";
@@ -23,6 +23,7 @@ type FeaturedSchool = {
   name: string;
   suburb: string | null;
   city: string | null;
+  province: string | null;
   verified: boolean;
   status: string;
   gender: string | null;
@@ -36,7 +37,7 @@ type FeaturedSchool = {
 async function getHomeData() {
   const { data } = await publicSupabase()
     .from("schools")
-    .select("id,slug,name,suburb,city,verified,status,gender,boarding,curriculum,fee_term_min_usd,fee_term_max_usd,fees_text,updated_at")
+    .select("id,slug,name,suburb,city,province,verified,status,gender,boarding,curriculum,fee_term_min_usd,fee_term_max_usd,fees_text,updated_at")
     .in("status", PUBLIC_STATUSES)
     .order("verified", { ascending: false })
     .order("updated_at", { ascending: false });
@@ -44,7 +45,7 @@ async function getHomeData() {
   const cityCounts = new Map<string, number>();
   for (const school of schools) if (school.city) cityCounts.set(school.city, (cityCounts.get(school.city) ?? 0) + 1);
   // Only schools that have confirmed their own details are shown on the home page.
-  return { featured: schools.filter((s) => s.slug && s.verified).slice(0, 6), cityCounts, total: schools.length };
+  return { featured: schools.filter((s) => s.slug && s.verified).slice(0, 6), cityCounts, provinces: cityProvinces(schools), total: schools.length };
 }
 
 // Cities we are building listings for, in the order parents are most likely to look.
@@ -55,7 +56,7 @@ const CITY_CARDS_SHOWN = 6;
 const HERO_POINTS = ["Fees and exam results in one place", "Details confirmed by the schools", "Free for parents, no sign-up"];
 
 export default async function HomePage() {
-  const { featured, cityCounts, total } = await getHomeData();
+  const { featured, cityCounts, provinces, total } = await getHomeData();
   const nextTerm = upcomingTerm();
   const cityOptions = Array.from(new Set([...LAUNCH_CITIES, ...cityCounts.keys()])).sort();
   // Browse by city shows only cities that have published schools, and only once there are two or more,
@@ -236,7 +237,7 @@ export default async function HomePage() {
         <ul className="mt-8 grid gap-4 sm:grid-cols-3 sm:gap-5">
           {cities.map((city) => {
             const count = cityCounts.get(city) ?? 0;
-            const region = CITY_REGION[city];
+            const region = provinces.get(city);
             const inner = (
               <>
                 <span className={PREMIUM_FRAME} aria-hidden="true" />
