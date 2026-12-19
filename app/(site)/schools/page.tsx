@@ -104,7 +104,7 @@ export default async function SchoolsPage({
             {city ? "Change" : "Choose a city"}
           </span>
         </summary>
-        <ul className="absolute left-0 z-30 mt-2 w-64 overflow-hidden rounded-2xl border border-line bg-white py-2 shadow-[0_24px_50px_-24px_rgba(15,42,34,0.4)]">
+        <ul className="absolute left-0 z-30 mt-2 max-h-[60vh] w-64 overflow-y-auto rounded-2xl border border-line bg-white py-2 shadow-[0_24px_50px_-24px_rgba(15,42,34,0.4)]">
           {[{ name: undefined as string | undefined, label: "All of Zimbabwe", count: all.length }, ...cities.map((name) => ({ name, label: name, count: cityCounts.get(name) ?? 0 }))].map((option) => {
             const current = option.name === city;
             return (
@@ -219,7 +219,7 @@ export default async function SchoolsPage({
         <p className="text-[0.95rem] text-granite" aria-live="polite">
           {error
             ? "Schools couldn't be loaded just now. Refresh the page to try again."
-            : `${schools.length} ${schools.length === 1 ? "school" : "schools"}${hasFilters ? " match" : ""}${city ? ` in ${city}` : ""}`}
+            : `${schools.length} ${schools.length === 1 ? "school" : "schools"}${hasFilters ? (schools.length === 1 ? " matches" : " match") : ""}${city ? ` in ${city}` : ""}`}
         </p>
         {schools.length > 1 && (
           <SortSelect
