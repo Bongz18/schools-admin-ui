@@ -14,7 +14,7 @@ import {
   applyFilters,
   SECTOR_OPTIONS,
   forPublic,
-  listFeeLine,
+  listFeeShort,
   formatUsd,
   locationLine,
   readFilters,
@@ -265,7 +265,7 @@ export default async function SchoolsPage({
                     {[
                       school.gender ? GENDER_LABELS[school.gender] ?? school.gender : null,
                       school.boarding ? BOARDING_LABELS[school.boarding] ?? school.boarding : null,
-                      ...(school.curriculum ?? []),
+                      school.curriculum?.length ? school.curriculum.join(" · ") : null,
                     ]
                       .filter((tag): tag is string => !!tag)
                       .map((tag) => (
@@ -276,9 +276,17 @@ export default async function SchoolsPage({
                   </ul>
                 </div>
               </div>
-              <div className="flex shrink-0 items-center gap-4 pl-16 sm:flex-col sm:items-end sm:gap-3 sm:pl-0">
-                <p className="font-medium text-ink">{listFeeLine(school)}</p>
-                <CompareToggle schoolId={school.id} />
+              <div className="flex shrink-0 items-center justify-between gap-3 pl-16 sm:flex-col sm:items-end sm:justify-start sm:pl-0">
+                {(() => {
+                  const fee = listFeeShort(school);
+                  return (
+                    <p className="whitespace-nowrap text-ink">
+                      <span className="font-semibold">{fee.amount}</span>
+                      {fee.suffix && <span className="ml-1 text-sm text-granite">{fee.suffix}</span>}
+                    </p>
+                  );
+                })()}
+                <CompareToggle schoolId={school.id} size="xs" />
               </div>
             </li>
           ))}
