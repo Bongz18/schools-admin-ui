@@ -265,7 +265,7 @@ export default async function SchoolsPage({
                     {[
                       school.gender ? GENDER_LABELS[school.gender] ?? school.gender : null,
                       school.boarding ? BOARDING_LABELS[school.boarding] ?? school.boarding : null,
-                      ...(school.curriculum ?? []),
+                      school.curriculum?.length ? school.curriculum.join(" · ") : null,
                     ]
                       .filter((tag): tag is string => !!tag)
                       .map((tag) => (
