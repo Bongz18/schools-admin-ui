@@ -31,8 +31,8 @@ export function ClaimListingPanel({ schoolName }: { schoolName: string }) {
           publish once a school confirms them.
         </p>
         <p className="mt-2 max-w-2xl text-ink/80">
-          You also get notices for enrolment and open days, and the verified seal. You check a private preview first,
-          and it&apos;s free.
+          Verified schools are featured on the SchoolSpot home page. You also get notices for enrolment and open days,
+          and the verified seal. You check a private preview first, and it&apos;s free.
         </p>
         <div className="mt-5">
           <Link
