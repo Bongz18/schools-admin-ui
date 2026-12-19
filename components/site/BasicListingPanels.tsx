@@ -55,13 +55,15 @@ export function ClaimListingPanel({ schoolName }: { schoolName: string }) {
           You also get notices for enrolment and open days, and the verified seal. You check a private preview first,
           and it&apos;s free.
         </p>
-        <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-3">
+        <div className="mt-5">
           <Link
             href="/for-schools"
-            className="rounded-full bg-leaf px-5 py-2.5 text-sm font-semibold text-white ring-1 ring-brass/60 hover:bg-leaf-dark"
+            className="inline-block rounded-full bg-leaf px-5 py-2.5 text-sm font-semibold text-white ring-1 ring-brass/60 hover:bg-leaf-dark"
           >
             Get your profile verified
           </Link>
+        </div>
+        <div className="mt-4 flex flex-wrap items-center gap-x-6 gap-y-2">
           <a
             href={WHATSAPP_URL}
             target="_blank"
