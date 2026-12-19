@@ -4,35 +4,14 @@ import SectionTitle from "@/components/site/SectionTitle";
 
 const WHATSAPP_URL = "https://wa.me/263784961108";
 
-// Shown on a basic listing in place of the fees tables: fees only appear once the school confirms them.
-export function BasicListingFees({ schoolName }: { schoolName: string }) {
+// Shown on a basic listing in place of the fees table and exam results: both only appear once the
+// school confirms them. One short section rather than two empty ones.
+export function BasicListingFeesResults({ schoolName }: { schoolName: string }) {
   return (
     <section aria-labelledby="fees" className={sectionClass}>
-      <SectionTitle
-        id="fees"
-        title="Fees per term"
-        lede="Shown once the school has confirmed its current fees with us."
-      />
+      <SectionTitle id="fees" title="Fees and exam results" lede="Shown once the school has confirmed them with us." />
       <p className="mt-4 max-w-2xl text-ink/80">
-        We don&apos;t show fees for {schoolName} yet. Please ask the school for its current fees, using the contact
-        details on this page.
-      </p>
-    </section>
-  );
-}
-
-// Shown on a basic listing in place of the exam results table: results only appear once the school confirms them.
-export function BasicListingResults({ schoolName }: { schoolName: string }) {
-  return (
-    <section aria-labelledby="results" className={sectionClass}>
-      <SectionTitle
-        id="results"
-        title="Exam results"
-        lede="Shown once the school has confirmed its results with us."
-      />
-      <p className="mt-4 max-w-2xl text-ink/80">
-        We only show pass rates that the school has confirmed, so you can rely on them. Until {schoolName} confirms its
-        results, please ask the school directly, using the contact details on this page.
+        {schoolName} hasn&apos;t confirmed its fees or results yet, so please ask the school directly.
       </p>
     </section>
   );

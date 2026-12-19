@@ -48,6 +48,7 @@ async function getHomeData() {
 
 // Cities we are building listings for, in the order parents are most likely to look.
 const LAUNCH_CITIES = ["Harare", "Bulawayo", "Gweru"];
+const CITY_CARDS_SHOWN = 6;
 
 
 const HERO_POINTS = ["Fees and exam results in one place", "Details confirmed by the schools", "Free for parents, no sign-up"];
@@ -58,7 +59,14 @@ export default async function HomePage() {
   const cityOptions = Array.from(new Set([...LAUNCH_CITIES, ...cityCounts.keys()])).sort();
   // Browse by city shows only cities that have published schools, and only once there are two or more,
   // so the home page never shows empty "More schools are joining" cards.
-  const cities = Array.from(new Set([...LAUNCH_CITIES, ...cityCounts.keys()])).filter((city) => (cityCounts.get(city) ?? 0) > 0);
+  const allCities = Array.from(new Set([...LAUNCH_CITIES, ...cityCounts.keys()])).filter((city) => (cityCounts.get(city) ?? 0) > 0);
+  // Only the main cities show as cards (launch cities first, then the towns with the most schools), so the
+  // home page doesn't turn into a long list of towns. The rest are one tap away on Find a school.
+  const cities = [
+    ...LAUNCH_CITIES.filter((city) => allCities.includes(city)),
+    ...allCities.filter((city) => !LAUNCH_CITIES.includes(city)).sort((a, b) => (cityCounts.get(b) ?? 0) - (cityCounts.get(a) ?? 0)),
+  ].slice(0, CITY_CARDS_SHOWN);
+  const moreTowns = allCities.length - cities.length;
 
   return (
     <>
@@ -267,6 +275,14 @@ export default async function HomePage() {
             );
           })}
         </ul>
+        {moreTowns > 0 && (
+          <Link
+            href="/schools"
+            className="mt-6 inline-flex items-center gap-2 font-semibold text-leaf underline decoration-leaf/30 underline-offset-4 hover:decoration-leaf"
+          >
+            See schools in {moreTowns} more {moreTowns === 1 ? "town" : "towns"} →
+          </Link>
+        )}
       </section>
       )}
     </>
