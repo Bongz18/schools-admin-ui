@@ -68,7 +68,7 @@ export function ClaimListingPanel({ schoolName }: { schoolName: string }) {
             rel="noopener noreferrer"
             className="text-sm font-semibold text-leaf underline decoration-leaf/30 underline-offset-4 hover:decoration-leaf"
           >
-            WhatsApp us: +263 78 496 1108
+            WhatsApp us
           </a>
           <a
             href={`mailto:schoolspotzw@gmail.com?subject=${encodeURIComponent(`${schoolName}: verify our SchoolSpot listing`)}`}
