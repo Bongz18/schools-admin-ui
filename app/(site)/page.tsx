@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { publicSupabase } from "@/lib/supabaseServer";
-import { BOARDING_LABELS, CITY_REGION, FEE_OPTIONS, GENDER_LABELS, PUBLIC_STATUSES, forPublic, listFeeLine, formatUsd, locationLine } from "@/lib/schools";
+import { BOARDING_LABELS, CITY_REGION, FEE_OPTIONS, GENDER_LABELS, PUBLIC_STATUSES, forPublic, listFeeShort, formatUsd, locationLine } from "@/lib/schools";
 import SchoolCrest from "@/components/site/SchoolCrest";
 import SentenceChoice from "@/components/site/SentenceChoice";
 import { VerifiedSeal } from "@/components/site/VerifiedBadge";
@@ -189,7 +189,15 @@ export default async function HomePage() {
                       </ul>
                     )}
                     <div className="mt-auto flex items-center justify-between gap-3 border-t border-line pt-4">
-                      <span className="font-semibold text-ink">{listFeeLine(school)}</span>
+                      {(() => {
+                        const fee = listFeeShort(school);
+                        return (
+                          <span className="whitespace-nowrap text-ink">
+                            <span className="font-semibold">{fee.amount}</span>
+                            {fee.suffix && <span className="ml-1 text-sm text-granite">{fee.suffix}</span>}
+                          </span>
+                        );
+                      })()}
                       {school.verified ? (
                         <span className="inline-flex items-center gap-1.5 text-[0.8rem] font-semibold text-brass">
                           <VerifiedSeal className="h-4 w-4" /> Verified
