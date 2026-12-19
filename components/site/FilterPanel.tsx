@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useId, useState, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 
 // The "Filters" button on Find a school. On phones the filters open as a sheet from the bottom
 // of the screen; from tablet width they open as a card under the button. The fields stay inside
@@ -18,6 +18,29 @@ export default function FilterPanel({
   const [open, setOpen] = useState(false);
   const panelId = useId();
   const titleId = useId();
+  const buttonRef = useRef<HTMLButtonElement>(null);
+
+  // Leave empty choices out of the web address, so it reads /schools?city=Gweru&gender=girls
+  // rather than listing every filter with no value.
+  useEffect(() => {
+    const form = buttonRef.current?.form;
+    if (!form) return;
+    const onSubmit = () => {
+      for (const element of Array.from(form.elements)) {
+        if ((element instanceof HTMLInputElement || element instanceof HTMLSelectElement) && element.name && !element.value) {
+          element.disabled = true;
+        }
+      }
+      // Re-enable straight after the browser has read the form, in case the page doesn't change.
+      setTimeout(() => {
+        for (const element of Array.from(form.elements)) {
+          if (element instanceof HTMLInputElement || element instanceof HTMLSelectElement) element.disabled = false;
+        }
+      }, 0);
+    };
+    form.addEventListener("submit", onSubmit);
+    return () => form.removeEventListener("submit", onSubmit);
+  }, []);
 
   // Escape closes. On phones the page behind doesn't scroll while the sheet is open.
   useEffect(() => {
@@ -38,6 +61,7 @@ export default function FilterPanel({
   return (
     <>
       <button
+        ref={buttonRef}
         type="button"
         aria-expanded={open}
         aria-controls={panelId}
