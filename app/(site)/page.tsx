@@ -43,7 +43,8 @@ async function getHomeData() {
   const schools = ((data ?? []) as unknown as FeaturedSchool[]).map(forPublic);
   const cityCounts = new Map<string, number>();
   for (const school of schools) if (school.city) cityCounts.set(school.city, (cityCounts.get(school.city) ?? 0) + 1);
-  return { featured: schools.filter((s) => s.slug).slice(0, 6), cityCounts };
+  // Only schools that have confirmed their own details are shown on the home page.
+  return { featured: schools.filter((s) => s.slug && s.verified).slice(0, 6), cityCounts, total: schools.length };
 }
 
 // Cities we are building listings for, in the order parents are most likely to look.
@@ -54,7 +55,7 @@ const CITY_CARDS_SHOWN = 6;
 const HERO_POINTS = ["Fees and exam results in one place", "Details confirmed by the schools", "Free for parents, no sign-up"];
 
 export default async function HomePage() {
-  const { featured, cityCounts } = await getHomeData();
+  const { featured, cityCounts, total } = await getHomeData();
   const nextTerm = upcomingTerm();
   const cityOptions = Array.from(new Set([...LAUNCH_CITIES, ...cityCounts.keys()])).sort();
   // Browse by city shows only cities that have published schools, and only once there are two or more,
@@ -162,12 +163,10 @@ export default async function HomePage() {
             <div>
               <span aria-hidden="true" className="block h-px w-10 bg-brass" />
               <h2 id="featured" className="mt-4 font-display text-[2rem] leading-tight tracking-tight text-ink sm:text-[2.35rem]">
-                Schools on SchoolSpot
+                Verified schools
               </h2>
+              <p className="mt-2 max-w-xl text-granite">These schools have confirmed their own fees and details.</p>
             </div>
-            <Link href="/schools" className="font-semibold text-leaf underline decoration-leaf/30 underline-offset-4 hover:decoration-leaf">
-              Find a school →
-            </Link>
           </div>
           <ul className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {featured.map((school) => {
@@ -219,6 +218,12 @@ export default async function HomePage() {
               );
             })}
           </ul>
+          <Link
+            href="/schools"
+            className="mt-6 inline-flex items-center gap-2 font-semibold text-leaf underline decoration-leaf/30 underline-offset-4 hover:decoration-leaf"
+          >
+            Browse all {total} schools →
+          </Link>
         </section>
       )}
 
