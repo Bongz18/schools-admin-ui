@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { publicSupabase } from "@/lib/supabaseServer";
-import { BOARDING_LABELS, FEE_OPTIONS, GENDER_LABELS, PUBLIC_STATUSES, forPublic, listFeeLine, formatUsd, locationLine } from "@/lib/schools";
+import { BOARDING_LABELS, CITY_REGION, FEE_OPTIONS, GENDER_LABELS, PUBLIC_STATUSES, forPublic, listFeeLine, formatUsd, locationLine } from "@/lib/schools";
 import SchoolCrest from "@/components/site/SchoolCrest";
 import SentenceChoice from "@/components/site/SentenceChoice";
 import { VerifiedSeal } from "@/components/site/VerifiedBadge";
@@ -49,12 +49,6 @@ async function getHomeData() {
 // Cities we are building listings for, in the order parents are most likely to look.
 const LAUNCH_CITIES = ["Harare", "Bulawayo", "Gweru"];
 
-// Region line shown above each launch city's name.
-const CITY_REGION: Record<string, string> = {
-  Harare: "Harare Province",
-  Bulawayo: "Matabeleland",
-  Gweru: "Midlands",
-};
 
 const HERO_POINTS = ["Fees and exam results in one place", "Details confirmed by the schools", "Free for parents, no sign-up"];
 
