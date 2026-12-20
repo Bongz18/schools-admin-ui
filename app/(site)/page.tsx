@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { publicSupabase } from "@/lib/supabaseServer";
-import { BOARDING_LABELS, cityProvinces, FEE_OPTIONS, GENDER_LABELS, PUBLIC_STATUSES, forPublic, listFeeShort, formatUsd, locationLine } from "@/lib/schools";
+import { BOARDING_LABELS, cityProvinces, FEE_OPTIONS, GENDER_LABELS, PUBLIC_STATUSES, SPECIAL_NEEDS_LABEL, forPublic, listFeeShort, formatUsd, locationLine } from "@/lib/schools";
 import SchoolCrest from "@/components/site/SchoolCrest";
 import SentenceChoice from "@/components/site/SentenceChoice";
 import { VerifiedSeal } from "@/components/site/VerifiedBadge";
@@ -130,7 +130,19 @@ export default async function HomePage() {
             />
             <span>a term.</span>
           </div>
-          <div className="mt-10">
+          {/* Learning support: same filter as on Find a school (?needs=special). Left unticked, it isn't sent. */}
+          <label className="mt-8 inline-flex cursor-pointer items-center gap-3 text-[1rem] text-ink/85">
+            <input
+              type="checkbox"
+              name="needs"
+              value="special"
+              className="h-5 w-5 shrink-0 cursor-pointer rounded border-ink/25 accent-leaf focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-leaf"
+            />
+            <span>
+              Only show <span className="font-medium text-ink">{SPECIAL_NEEDS_LABEL.toLowerCase()}</span> schools
+            </span>
+          </label>
+          <div className="mt-6">
             <button
               type="submit"
               className="rounded-full bg-leaf px-7 py-3 font-semibold text-white hover:bg-leaf-dark focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-leaf"
