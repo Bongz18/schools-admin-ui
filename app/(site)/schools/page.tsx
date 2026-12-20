@@ -13,6 +13,8 @@ import {
   type School,
   applyFilters,
   SECTOR_OPTIONS,
+  SPECIAL_NEEDS_LABEL,
+  SPECIAL_NEEDS_TAG,
   forPublic,
   listFeeShort,
   formatUsd,
@@ -30,7 +32,7 @@ import { VerifiedSeal } from "@/components/site/VerifiedBadge";
 
 export const metadata: Metadata = {
   title: "Find a school | SchoolSpot Zimbabwe",
-  description: "Search and filter schools in Zimbabwe by city, fees, boarding, curriculum and type of school.",
+  description: "Search and filter schools in Zimbabwe by city, fees, boarding, curriculum and type of school, including special needs and inclusive schools.",
 };
 
 export const revalidate = 60;
@@ -74,6 +76,7 @@ export default async function SchoolsPage({
   type Chip = { key: keyof SchoolFilters; text: string };
   const chips = ([
     filters.q ? { key: "q", text: `\u201c${filters.q}\u201d` } : null,
+    filters.needs === "special" ? { key: "needs", text: SPECIAL_NEEDS_LABEL } : null,
     filters.gender ? { key: "gender", text: GENDER_LABELS[filters.gender] ?? filters.gender } : null,
     filters.boarding ? { key: "boarding", text: filters.boarding === "day" ? "Day places" : "Boarding places" } : null,
     sectorLabel ? { key: "sector", text: sectorLabel } : null,
@@ -144,6 +147,13 @@ export default async function SchoolsPage({
           </button>
         </div>
         <FilterPanel activeCount={activeCount} clearHref={schoolsHref({ q: filters.q, city, sort: filters.sort })}>
+          <div>
+            <label htmlFor="needs" className={label}>Learning support</label>
+            <select id="needs" name="needs" defaultValue={filters.needs ?? ""} className={field}>
+              <option value="">All schools</option>
+              <option value="special">{SPECIAL_NEEDS_LABEL}</option>
+            </select>
+          </div>
           <div>
             <label htmlFor="gender" className={label}>Pupils</label>
             <select id="gender" name="gender" defaultValue={filters.gender ?? ""} className={field}>
@@ -236,6 +246,13 @@ export default async function SchoolsPage({
         </p>
       )}
 
+      {filters.needs === "special" && (
+        <p className="mt-3 max-w-2xl rounded-xl border border-line bg-white px-4 py-3 text-sm text-ink/80">
+          Schools for learners with special needs, and inclusive schools with special needs support. Each school page
+          says which needs the school supports, in its own words. Talk to the school about your child before applying.
+        </p>
+      )}
+
       {schools.length > 0 ? (
         <>
         <ul className="mt-4 divide-y divide-line border-y border-line">
@@ -263,6 +280,7 @@ export default async function SchoolsPage({
                   </p>
                   <ul className="mt-3 flex flex-wrap gap-2 text-sm">
                     {[
+                      school.special_needs ? SPECIAL_NEEDS_TAG : null,
                       school.gender ? GENDER_LABELS[school.gender] ?? school.gender : null,
                       school.boarding ? BOARDING_LABELS[school.boarding] ?? school.boarding : null,
                       school.curriculum?.length ? school.curriculum.join(" · ") : null,
