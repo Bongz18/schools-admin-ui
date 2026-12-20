@@ -9,6 +9,7 @@ import { cleanFeeGroups } from "@/lib/fees";
 type FieldRule =
   | { kind: "text"; max: number }
   | { kind: "number" }
+  | { kind: "flag" }
   | { kind: "choice"; options: string[] }
   | { kind: "list"; options: string[] }
   | { kind: "lines"; max: number; each: number }
@@ -53,11 +54,15 @@ const EDITABLE: Record<string, FieldRule> = {
   awards: { kind: "awards", max: 6 },
   subjects: { kind: "subjects", max: 8 },
   requirements: { kind: "requirements", max: 10 },
+  special_needs: { kind: "flag" },
 };
 
 const str = (value: unknown, max: number) => (typeof value === "string" ? value.trim().slice(0, max) : "");
 
 function cleanField(rule: FieldRule, value: unknown): { ok: true; value: unknown } | { ok: false } {
+  if (rule.kind === "flag") {
+    return typeof value === "boolean" ? { ok: true, value } : value === null || value === "" ? { ok: true, value: false } : { ok: false };
+  }
   if (value === null || value === "") {
     return { ok: true, value: rule.kind === "list" || rule.kind === "lines" || rule.kind === "contacts" || rule.kind === "feegroups" || rule.kind === "links" || rule.kind === "awards" || rule.kind === "subjects" || rule.kind === "requirements" ? [] : null };
   }

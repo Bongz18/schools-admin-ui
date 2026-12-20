@@ -103,6 +103,7 @@ export default function EditSchoolPage() {
   const [school, setSchool] = useState<School | null>(null);
   const [form, setForm] = useState<FormState>({});
   const [curriculum, setCurriculum] = useState<string[]>([]);
+  const [specialNeeds, setSpecialNeeds] = useState(false);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
 
@@ -114,6 +115,7 @@ export default function EditSchoolPage() {
       if (row) {
         setForm(toForm(row));
         setCurriculum(row.curriculum ?? []);
+        setSpecialNeeds(!!row.special_needs);
       }
       setLoading(false);
     };
@@ -130,7 +132,7 @@ export default function EditSchoolPage() {
     event.preventDefault();
     if (!school) return;
 
-    const fields: Record<string, unknown> = { curriculum };
+    const fields: Record<string, unknown> = { curriculum, special_needs: specialNeeds };
     for (const field of TEXT_FIELDS) fields[field.key] = form[field.key] ?? "";
     for (const key of ["school_type", "gender", "boarding", "fees_text", "fees_source", "fee_currency"]) fields[key] = form[key] ?? "";
     fields.fee_groups = parseFeeGroups(form.fee_groups ?? "");
@@ -309,6 +311,16 @@ export default function EditSchoolPage() {
             ))}
           </div>
         </fieldset>
+        <label className="flex items-start gap-2 text-slate-800">
+          <input type="checkbox" className="mt-1" checked={specialNeeds} onChange={(event) => setSpecialNeeds(event.target.checked)} />
+          <span>
+            Special needs and inclusive school
+            <span className="block text-sm text-slate-500">
+              Tick for a school for learners with special needs, or an inclusive school with special needs support. It then
+              shows under the &ldquo;Learning support&rdquo; filter. Describe the needs it supports in the school&rsquo;s own words.
+            </span>
+          </span>
+        </label>
         <div className="grid gap-4 sm:grid-cols-2">
           {TEXT_FIELDS.map((field) => (
             <div key={field.key} className={field.long ? "sm:col-span-2" : ""}>

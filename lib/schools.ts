@@ -82,6 +82,8 @@ export type School = {
   phone: string | null;
   email: string | null;
   description: string | null;
+  /** A school for learners with special needs, or an inclusive school with special needs provision. */
+  special_needs: boolean | null;
   verified: boolean;
   verified_at: string | null;
   status: string;
@@ -90,7 +92,7 @@ export type School = {
 
 // Columns safe to show the public. Kept in one place so every query asks for the same thing.
 export const SCHOOL_COLUMNS =
-  "id,slug,name,school_type,city,suburb,address,contacts,social_links,highlights,notice,awards,subjects,requirements,province,levels,gender,gender_note,boarding,curriculum,religion,founded,fees_text,fee_groups,fee_currency,fee_term_min_usd,fee_term_max_usd,fees_source,website,phone,email,description,verified,verified_at,status,updated_at";
+  "id,slug,name,school_type,city,suburb,address,contacts,social_links,highlights,notice,awards,subjects,requirements,province,levels,gender,gender_note,boarding,curriculum,religion,founded,fees_text,fee_groups,fee_currency,fee_term_min_usd,fee_term_max_usd,fees_source,website,phone,email,description,special_needs,verified,verified_at,status,updated_at";
 
 /**
  * Statuses parents can see. "published" = the school approved its full profile.
@@ -275,7 +277,11 @@ export function cityProvinces(schools: { city: string | null; province?: string 
 }
 
 // Filters that live in the Filters panel (search text, city and sort are handled separately).
-export const PANEL_FILTER_KEYS = ["gender", "boarding", "sector", "maxfee", "curriculum"] as const;
+export const PANEL_FILTER_KEYS = ["needs", "gender", "boarding", "sector", "maxfee", "curriculum"] as const;
+
+// Wording for schools flagged special_needs. Each school's own page says which needs it supports.
+export const SPECIAL_NEEDS_LABEL = "Special needs and inclusive";
+export const SPECIAL_NEEDS_TAG = "Special needs";
 
 // Builds a /schools link from the current filters, with some values changed or removed.
 export function schoolsHref(filters: SchoolFilters, changes: Partial<Record<keyof SchoolFilters, string | undefined>> = {}) {
@@ -294,6 +300,8 @@ export type SchoolFilters = {
   sector?: string;
   curriculum?: string;
   maxfee?: string;
+  /** "special" = only schools for learners with special needs (and inclusive schools). */
+  needs?: string;
   sort?: string;
 };
 
@@ -311,6 +319,7 @@ export function readFilters(params: Record<string, string | string[] | undefined
     sector: pick("sector"),
     curriculum: pick("curriculum"),
     maxfee: pick("maxfee"),
+    needs: pick("needs") === "special" ? "special" : undefined,
     sort: pick("sort"),
   };
 }
@@ -328,6 +337,7 @@ export function applyFilters(schools: School[], filters: SchoolFilters) {
       if (!haystack.includes(q)) return false;
     }
     if (filters.city && school.city !== filters.city) return false;
+    if (filters.needs === "special" && !school.special_needs) return false;
     if (filters.gender && school.gender !== filters.gender) return false;
     if (filters.boarding === "boarding" && !(school.boarding === "boarding" || school.boarding === "day_boarding")) {
       return false;
