@@ -1,6 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import ExamRegistrationNotice from "@/components/site/ExamRegistrationNotice";
 import { formatGuideDate } from "@/lib/guides";
+
+// Rebuilt hourly so the exam registration notice hides itself after its closing date.
+export const revalidate = 3600;
 
 const UPDATED = "2026-11-20";
 
@@ -38,6 +42,8 @@ export default function Zimsec2027Guide() {
         ZIMSEC from 2027: what it means for your child
       </h1>
       <p className="mt-4 text-sm text-granite">Last checked {formatGuideDate(UPDATED)}</p>
+
+      <ExamRegistrationNotice />
 
       <div className="mt-8 rounded-2xl border border-brass/40 bg-brass/10 p-6 leading-relaxed text-ink/85">
         <p className="font-semibold text-ink">In short</p>
