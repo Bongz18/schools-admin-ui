@@ -4,6 +4,7 @@ import { BOARDING_LABELS, cityProvinces, FEE_OPTIONS, GENDER_LABELS, PUBLIC_STAT
 import SchoolCrest from "@/components/site/SchoolCrest";
 import SentenceChoice from "@/components/site/SentenceChoice";
 import { VerifiedSeal } from "@/components/site/VerifiedBadge";
+import { examRegistrationOpen } from "@/lib/examRegistration";
 import { upcomingTerm } from "@/lib/schoolCalendar";
 import {
   PREMIUM_CARD,
@@ -156,6 +157,18 @@ export default async function HomePage() {
           <VerifiedSeal className="h-5 w-5 shrink-0" />
           Schools with the gold seal have confirmed their own details with us.
         </p>
+
+        {examRegistrationOpen() && (
+          <div>
+            <Link
+              href="/guides/zimsec-2027#exam-registration"
+              className="group mt-4 inline-flex flex-wrap items-center gap-x-2 gap-y-1 rounded-2xl border border-brass/40 bg-brass/10 px-4 py-2 text-[0.95rem] text-ink transition hover:border-brass/70"
+            >
+              <span className="font-semibold">Child in Grade 6, Form 3 or Lower 6?</span>
+              <span className="text-leaf group-hover:underline">Check ZIMSEC registration before 31 December →</span>
+            </Link>
+          </div>
+        )}
 
         {nextTerm && (
           <Link
