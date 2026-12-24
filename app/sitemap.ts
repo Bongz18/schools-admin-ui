@@ -28,11 +28,14 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${SITE_URL}/terms`, changeFrequency: "yearly", priority: 0.2 },
   ];
 
-  const { data } = await publicSupabase()
+  const { data, error } = await publicSupabase()
     .from("schools")
     .select("slug,updated_at")
     .in("status", PUBLIC_STATUSES)
     .not("slug", "is", null);
+
+  // Keep serving the last good sitemap instead of one with every school missing.
+  if (error) throw new Error(`Could not load schools for the sitemap: ${error.message}`);
 
   for (const school of data ?? []) {
     pages.push({
