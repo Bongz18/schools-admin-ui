@@ -20,13 +20,16 @@ import SectionTitle from "@/components/site/SectionTitle";
 
 export const revalidate = 60;
 
+// A failed database read must not look like a missing school: a 404 tells Google to drop the page,
+// while an error (500) tells it to try again later.
 async function getSchool(slug: string) {
-  const { data } = await publicSupabase()
+  const { data, error } = await publicSupabase()
     .from("schools")
     .select(SCHOOL_COLUMNS)
     .in("status", PUBLIC_STATUSES)
     .eq("slug", slug)
     .maybeSingle();
+  if (error) throw new Error(`Could not load school "${slug}": ${error.message}`);
   const school = (data as unknown as School | null) ?? null;
   return school ? forPublic(school) : null;
 }
