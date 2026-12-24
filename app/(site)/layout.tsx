@@ -84,9 +84,13 @@ export default function SiteLayout({ children }: { children: React.ReactNode }) 
         <div className="mx-auto grid max-w-6xl gap-10 px-5 py-14 sm:px-8 md:grid-cols-[1.4fr_1fr_1fr]">
           <div className="max-w-sm">
             <Wordmark light withMark />
-            <p className="mt-4 text-[0.95rem] leading-relaxed text-white/70">
-              A guide to schools across Zimbabwe, made with the schools themselves. Fees and places change, so always
-              confirm with the school before you apply.
+            {/* Makes clear that contacting SchoolSpot is not contacting a school. */}
+            <p className="mt-5 border-l-2 border-brass pl-4 font-display text-[1.25rem] leading-snug text-white">
+              SchoolSpot is an independent guide to schools. We are not part of any school.
+            </p>
+            <p className="mt-3 text-[0.95rem] leading-relaxed text-white/80">
+              Messages sent to SchoolSpot do not reach the schools. To ask about places or fees, use the contact
+              details on each school&apos;s page, and always confirm with the school before you apply.
             </p>
             {/* SchoolSpot's own social page. The Facebook logo is shown unaltered in a single colour
                 (white on the dark footer), in a gold-ringed roundel like the school pages' tiles. */}
@@ -118,6 +122,23 @@ export default function SiteLayout({ children }: { children: React.ReactNode }) 
                 </svg>
               </span>
               WhatsApp us
+            </a>
+            {/* SchoolSpot's own email address, shown in full so parents can copy it. */}
+            <a
+              href="mailto:schoolspotzw@gmail.com"
+              aria-label="Email SchoolSpot Zimbabwe at schoolspotzw@gmail.com"
+              className="group mt-3 flex w-fit items-center gap-3 rounded-full text-[0.95rem] text-white/85 transition hover:text-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
+            >
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full ring-1 ring-brass/60 transition group-hover:ring-brass">
+                <svg viewBox="0 0 24 24" aria-hidden="true" className="h-[18px] w-[18px]" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
+                  <rect x="3.5" y="5.5" width="17" height="13" rx="2" />
+                  <path d="M4.5 7l7.5 6 7.5-6" />
+                </svg>
+              </span>
+              <span>
+                <span className="block text-[0.8rem] text-white/55">Email SchoolSpot</span>
+                <span className="break-all">schoolspotzw@gmail.com</span>
+              </span>
             </a>
           </div>
           <div>
