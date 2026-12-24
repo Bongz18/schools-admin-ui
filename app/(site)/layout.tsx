@@ -135,10 +135,7 @@ export default function SiteLayout({ children }: { children: React.ReactNode }) 
                   <path d="M4.5 7l7.5 6 7.5-6" />
                 </svg>
               </span>
-              <span>
-                <span className="block text-[0.8rem] text-white/55">Email SchoolSpot</span>
-                <span className="break-all">schoolspotzw@gmail.com</span>
-              </span>
+              <span className="break-all">schoolspotzw@gmail.com</span>
             </a>
           </div>
           <div>
