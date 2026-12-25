@@ -1,7 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import GuideSchoolLinks from "@/components/site/GuideSchoolLinks";
 import GuideSchema from "@/components/site/GuideSchema";
 import { formatGuideDate } from "@/lib/guides";
+
+// Rebuilt hourly so the school counts stay current.
+export const revalidate = 3600;
 
 const UPDATED = "2026-12-07";
 
@@ -127,6 +131,8 @@ export default function EmapForm1Guide() {
           </li>
         </ul>
       </div>
+
+      <GuideSchoolLinks title="Not sure which schools to choose?" intro="See boarding schools and others by type or town before you use your choices." />
 
       <div className="text-[1.05rem] leading-relaxed text-ink/85">
         <H2>Why it&apos;s worth applying early</H2>

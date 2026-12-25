@@ -1,7 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import GuideSchoolLinks from "@/components/site/GuideSchoolLinks";
 import GuideSchema from "@/components/site/GuideSchema";
 import { formatGuideDate } from "@/lib/guides";
+
+// Rebuilt hourly so the school counts stay current.
+export const revalidate = 3600;
 
 const UPDATED = "2026-12-07";
 
@@ -97,6 +101,8 @@ export default function Grade7Results2026Guide() {
           <li>Schools open for 2027 on Tuesday 12 January.</li>
         </ul>
       </div>
+
+      <GuideSchoolLinks title="Looking for a Form 1 place?" intro="See schools by type or town, then contact them directly about places." />
 
       <div className="text-[1.05rem] leading-relaxed text-ink/85">
         <H2>When the results come out</H2>

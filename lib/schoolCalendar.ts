@@ -20,3 +20,7 @@ export function upcomingTerm(withinDays = 60, now = new Date()): TermRow | null 
   }
   return null;
 }
+
+// One-page printable version, made by scripts/make-school-calendar.py.
+export const CALENDAR_PDF = "/zimbabwe-school-calendar-2027.pdf";
+export const CALENDAR_IMAGE = "/zimbabwe-school-calendar-2027.jpg";

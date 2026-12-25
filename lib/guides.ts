@@ -35,8 +35,8 @@ export const GUIDES: GuideSummary[] = [
     slug: "school-calendar-2027",
     title: "2027 school calendar: term dates for Zimbabwe",
     summary:
-      "When schools open and close in 2027, the holidays in between, and how many school days each term has. Plus what to check with your school.",
-    updated: "2026-11-21",
+      "When schools open and close in 2027, school and public holidays, and how many school days each term has. With a free one-page calendar to print.",
+    updated: "2026-12-25",
     topics: ["school-term"],
   },
   {
