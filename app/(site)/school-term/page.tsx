@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { GUIDES, formatGuideDate } from "@/lib/guides";
-import { TERMS_2027 } from "@/lib/schoolCalendar";
+import { CALENDAR_PDF, TERMS_2027 } from "@/lib/schoolCalendar";
 import {
   PREMIUM_CARD,
   PREMIUM_CORNER_BR,
@@ -54,6 +54,14 @@ export default function SchoolTermPage() {
             </li>
           ))}
         </ul>
+        <a
+          href={CALENDAR_PDF}
+          target="_blank"
+          rel="noopener"
+          className="mt-5 inline-flex rounded-full bg-leaf px-5 py-2.5 font-semibold text-white hover:bg-leaf-dark"
+        >
+          Free printable calendar (PDF)
+        </a>
         <p className="mt-4 text-sm text-granite">
           National dates from the Ministry of Primary and Secondary Education, as reported. Private and trust schools may set
           their own, so always check with your school.
