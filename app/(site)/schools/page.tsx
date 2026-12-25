@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { publicSupabase } from "@/lib/supabaseServer";
 import {
-  BOARDING_LABELS,
   cityProvinces,
   CURRICULUM_OPTIONS,
   FEE_OPTIONS,
@@ -14,33 +13,46 @@ import {
   applyFilters,
   SECTOR_OPTIONS,
   SPECIAL_NEEDS_LABEL,
-  SPECIAL_NEEDS_TAG,
   forPublic,
-  listFeeShort,
   formatUsd,
-  locationLine,
   readFilters,
-  schoolHref,
   schoolsHref,
   type SchoolFilters,
 } from "@/lib/schools";
 import FilterPanel from "@/components/site/FilterPanel";
 import SortSelect from "@/components/site/SortSelect";
-import CompareToggle from "@/components/site/CompareToggle";
-import SchoolCrest from "@/components/site/SchoolCrest";
-import { VerifiedSeal } from "@/components/site/VerifiedBadge";
+import BrowseLinks from "@/components/site/BrowseLinks";
+import SchoolList from "@/components/site/SchoolList";
+import { categoryPages, cityHref, cityPages } from "@/lib/collections";
+import { pageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "Find a school | SchoolSpot Zimbabwe",
-  description: "Search and filter schools in Zimbabwe by city, fees, boarding, curriculum and type of school, including special needs and inclusive schools.",
-};
+type SearchParams = Promise<Record<string, string | string[] | undefined>>;
+
+// Filtered lists are the same page to Google, so they all point to one main address: the town's own
+// page when only a town is chosen, otherwise the full list.
+export async function generateMetadata({ searchParams }: { searchParams: SearchParams }): Promise<Metadata> {
+  const filters = readFilters(await searchParams);
+  const onlyCity = filters.city && !filters.q && !PANEL_FILTER_KEYS.some((key) => filters[key]);
+  let path = "/schools";
+  if (onlyCity) {
+    const { data } = await publicSupabase().from("schools").select("city").in("status", PUBLIC_STATUSES).limit(1000);
+    const href = cityHref(data ?? [], filters.city as string);
+    if (!href.includes("?")) path = href;
+  }
+  return pageMetadata({
+    title: "Find a school in Zimbabwe: search by town, fees and type | SchoolSpot",
+    description:
+      "Search and filter schools in Zimbabwe by city, fees, boarding, curriculum and type of school, including special needs and inclusive schools.",
+    path,
+  });
+}
 
 export const revalidate = 60;
 
 export default async function SchoolsPage({
   searchParams,
 }: {
-  searchParams: Promise<Record<string, string | string[] | undefined>>;
+  searchParams: SearchParams;
 }) {
   const filters = readFilters(await searchParams);
   const { data, error } = await publicSupabase()
@@ -255,60 +267,9 @@ export default async function SchoolsPage({
 
       {schools.length > 0 ? (
         <>
-        <ul className="mt-4 divide-y divide-line border-y border-line">
-          {schools.map((school) => (
-            <li key={school.id} className="flex flex-col gap-4 py-7 sm:flex-row sm:items-center sm:justify-between">
-              <div className="flex min-w-0 items-start gap-5">
-                <SchoolCrest name={school.name} size="sm" verified={school.verified} />
-                <div className="min-w-0">
-                  <Link
-                    href={schoolHref(school)}
-                    className="font-display text-[1.6rem] leading-tight text-ink decoration-brass underline-offset-4 hover:underline"
-                  >
-                    {school.name}
-                  </Link>
-                  <p className="mt-1 text-[0.95rem] text-granite">
-                    {locationLine(school)}
-                    {school.verified ? (
-                      <span className="ml-3 inline-flex items-center gap-1.5 align-middle text-sm font-medium text-leaf">
-                        <VerifiedSeal className="h-4 w-4" />
-                        Verified
-                      </span>
-                    ) : (
-                      <span className="ml-3 align-middle text-sm text-granite/80">Basic listing</span>
-                    )}
-                  </p>
-                  <ul className="mt-3 flex flex-wrap gap-2 text-sm">
-                    {[
-                      school.special_needs ? SPECIAL_NEEDS_TAG : null,
-                      school.gender ? GENDER_LABELS[school.gender] ?? school.gender : null,
-                      school.boarding ? BOARDING_LABELS[school.boarding] ?? school.boarding : null,
-                      school.curriculum?.length ? school.curriculum.join(" · ") : null,
-                    ]
-                      .filter((tag): tag is string => !!tag)
-                      .map((tag) => (
-                        <li key={tag} className="rounded-full border border-line bg-white px-3 py-0.5 text-ink/75">
-                          {tag}
-                        </li>
-                      ))}
-                  </ul>
-                </div>
-              </div>
-              <div className="flex shrink-0 items-center justify-between gap-3 pl-16 sm:flex-col sm:items-end sm:justify-start sm:pl-0">
-                {(() => {
-                  const fee = listFeeShort(school);
-                  return (
-                    <p className="whitespace-nowrap text-ink">
-                      <span className="font-semibold">{fee.amount}</span>
-                      {fee.suffix && <span className="ml-1 text-sm text-granite">{fee.suffix}</span>}
-                    </p>
-                  );
-                })()}
-                <CompareToggle schoolId={school.id} size="xs" />
-              </div>
-            </li>
-          ))}
-        </ul>
+        <div className="mt-4">
+          <SchoolList schools={schools} />
+        </div>
         {elsewhereByCity.length > 0 && (
           <div className="mt-6 rounded-2xl border border-line bg-white px-6 py-5">
             <ElsewhereLinks filters={filters} groups={elsewhereByCity} lead={`Also matching \u201c${filters.q}\u201d outside ${city}:`} />
@@ -338,6 +299,14 @@ export default async function SchoolsPage({
             )}
           </div>
         )
+      )}
+
+      {/* Links to the town and type pages, on the full list only so filtered results stay focused. */}
+      {!city && !hasFilters && (
+        <>
+          <BrowseLinks id="by-type" title="Browse by type of school" links={categoryPages(all)} />
+          <BrowseLinks id="by-town" title="Browse by town" links={cityPages(all)} />
+        </>
       )}
     </div>
   );

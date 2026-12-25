@@ -1,11 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import PrintButton from "@/components/site/PrintButton";
+import GuideSchema from "@/components/site/GuideSchema";
 import { formatGuideDate } from "@/lib/guides";
 
 const UPDATED = "2026-11-22";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/guides/boarding-packing-list" },
   title: "Boarding school packing list for Zimbabwe | SchoolSpot Zimbabwe",
   description:
     "A printable checklist for boarders starting at a Zimbabwean school: trunks and padlocks, bedding, uniform, toiletries, groceries and tuck, and the items schools usually ban.",
@@ -136,6 +138,7 @@ function Tick() {
 export default function BoardingPackingListGuide() {
   return (
     <article className="mx-auto max-w-3xl px-5 pb-24 pt-16 sm:px-8 sm:pt-20 print:max-w-none print:px-0 print:pb-0 print:pt-0">
+      <GuideSchema slug="boarding-packing-list" />
       <Link
         href="/guides"
         className="text-sm font-semibold text-leaf underline decoration-leaf/30 underline-offset-4 print:hidden"

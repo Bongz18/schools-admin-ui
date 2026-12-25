@@ -1,6 +1,8 @@
 import type { ExamResult, School } from "@/lib/schools";
 import { parsePhones } from "@/lib/phones";
 import { BOARDING_LABELS, GENDER_LABELS, TYPE_LABELS, activeNotice, locationLine } from "@/lib/schools";
+import Breadcrumbs from "@/components/site/Breadcrumbs";
+import type { Crumb } from "@/lib/schema";
 import AwardsSection from "@/components/site/AwardsSection";
 import NoticeBanner from "@/components/site/NoticeBanner";
 import ListingDisclaimer, { IndependentListingNote } from "@/components/site/ListingDisclaimer";
@@ -27,6 +29,7 @@ export default function SchoolProfileView({
   results = [],
   basic = false,
   publicPage = false,
+  crumbs,
   children,
 }: {
   school: School;
@@ -36,6 +39,8 @@ export default function SchoolProfileView({
   /** The public school page: empty facts are left out, and on phones the sidebar skips the phone, email and
    *  website already shown in the Contact panel just above it. Previews keep "Not listed yet" so gaps show. */
   publicPage?: boolean;
+  /** "Home › Find a school › Harare › …" on the public page only. */
+  crumbs?: Crumb[];
   children?: React.ReactNode;
 }) {
   const pupils = school.gender
@@ -125,7 +130,8 @@ export default function SchoolProfileView({
     <article className="pb-24">
       <IndependentListingNote school={school} />
       <header className="border-b border-line bg-white">
-        <div className="mx-auto max-w-6xl px-5 pb-10 pt-12 sm:px-8 sm:pt-16">
+        <div className={`mx-auto max-w-6xl px-5 pb-10 sm:px-8 ${crumbs ? "pt-6" : "pt-12 sm:pt-16"}`}>
+          {crumbs && <Breadcrumbs crumbs={crumbs} className="mb-8 sm:mb-10" />}
           <div className="flex flex-col gap-6 sm:flex-row sm:items-center sm:gap-8">
             <SchoolCrest name={school.name} verified={school.verified} />
             <div className="min-w-0">

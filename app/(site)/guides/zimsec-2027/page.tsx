@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import ExamRegistrationNotice from "@/components/site/ExamRegistrationNotice";
+import GuideSchema from "@/components/site/GuideSchema";
 import { formatGuideDate } from "@/lib/guides";
 
 // Rebuilt hourly so the exam registration notice hides itself after its closing date.
@@ -9,6 +10,7 @@ export const revalidate = 3600;
 const UPDATED = "2026-11-20";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/guides/zimsec-2027" },
   title: "ZIMSEC from 2027: what it means for your child | SchoolSpot Zimbabwe",
   description:
     "From 2027 every school in Zimbabwe must register learners for ZIMSEC, with Cambridge only as an approved extra. What parents need to know and what to ask the school.",
@@ -35,6 +37,7 @@ function H2({ children }: { children: React.ReactNode }) {
 export default function Zimsec2027Guide() {
   return (
     <article className="mx-auto max-w-3xl px-5 pb-24 pt-16 sm:px-8 sm:pt-20">
+      <GuideSchema slug="zimsec-2027" />
       <Link href="/guides" className="text-sm font-semibold text-leaf underline decoration-leaf/30 underline-offset-4">
         ← All guides
       </Link>
