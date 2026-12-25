@@ -106,11 +106,20 @@ export function isBasicListing(school: Pick<School, "status">) {
 }
 
 /**
+ * Some listings were saved as "boarding and day" instead of "day_boarding", which hid them from the
+ * day and boarding filters. Read both as the same thing.
+ */
+function normalBoarding(boarding: string) {
+  return /^(boarding and day|day and boarding)$/i.test(boarding.trim()) ? "day_boarding" : boarding;
+}
+
+/**
  * What the public pages may show. A basic listing drops everything that should come from the
  * school itself: fees, notices, awards, subjects and uniform lists. (Exam results are kept out by
  * the database rules.)
  */
-export function forPublic<T extends Partial<School> & Pick<School, "status">>(school: T): T {
+export function forPublic<T extends Partial<School> & Pick<School, "status">>(raw: T): T {
+  const school = raw.boarding ? { ...raw, boarding: normalBoarding(raw.boarding) } : raw;
   if (!isBasicListing(school)) return school;
   return {
     ...school,

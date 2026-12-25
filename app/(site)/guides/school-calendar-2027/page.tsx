@@ -1,11 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import GuideSchema from "@/components/site/GuideSchema";
 import { formatGuideDate } from "@/lib/guides";
 import { TERMS_2027 as TERMS } from "@/lib/schoolCalendar";
 
 const UPDATED = "2026-11-21";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/guides/school-calendar-2027" },
   title: "2027 school calendar: term dates for Zimbabwe | SchoolSpot Zimbabwe",
   description:
     "Zimbabwe's 2027 school term dates: Term 1 opens 12 January, Term 2 opens 4 May and Term 3 opens 7 September 2027. Holidays, school days per term and what to check with your school.",
@@ -39,6 +41,7 @@ function H2({ children }: { children: React.ReactNode }) {
 export default function SchoolCalendar2027Guide() {
   return (
     <article className="mx-auto max-w-3xl px-5 pb-24 pt-16 sm:px-8 sm:pt-20">
+      <GuideSchema slug="school-calendar-2027" />
       <Link href="/guides" className="text-sm font-semibold text-leaf underline decoration-leaf/30 underline-offset-4">
         ← All guides
       </Link>

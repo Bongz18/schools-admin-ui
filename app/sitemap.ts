@@ -1,13 +1,11 @@
 import type { MetadataRoute } from "next";
-import { publicSupabase } from "@/lib/supabaseServer";
 import { GUIDES } from "@/lib/guides";
-import { PUBLIC_STATUSES } from "@/lib/schools";
+import { SITE_URL, categoryPages, cityPages, isThinListing } from "@/lib/collections";
+import { getPublicSchools } from "@/lib/publicSchools";
 
 // Lists the public pages for Google. Published schools and basic listings appear (the anon key
 // can't read drafts), so a school shows up here automatically once parents can see it.
 export const revalidate = 3600;
-
-const SITE_URL = "https://www.schoolspot.co.zw";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const pages: MetadataRoute.Sitemap = [
@@ -28,16 +26,15 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${SITE_URL}/terms`, changeFrequency: "yearly", priority: 0.2 },
   ];
 
-  const { data, error } = await publicSupabase()
-    .from("schools")
-    .select("slug,updated_at")
-    .in("status", PUBLIC_STATUSES)
-    .not("slug", "is", null);
+  // Throws if the read fails, which keeps the last good sitemap instead of one with every school missing.
+  const schools = await getPublicSchools();
 
-  // Keep serving the last good sitemap instead of one with every school missing.
-  if (error) throw new Error(`Could not load schools for the sitemap: ${error.message}`);
+  for (const page of [...cityPages(schools), ...categoryPages(schools)]) {
+    pages.push({ url: `${SITE_URL}${page.href}`, changeFrequency: "weekly", priority: 0.8 });
+  }
 
-  for (const school of data ?? []) {
+  for (const school of schools) {
+    if (!school.slug || isThinListing(school)) continue;
     pages.push({
       url: `${SITE_URL}/schools/${school.slug}`,
       lastModified: school.updated_at ? new Date(school.updated_at) : undefined,

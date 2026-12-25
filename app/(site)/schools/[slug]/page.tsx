@@ -12,6 +12,10 @@ import {
   isBasicListing,
   locationLine,
 } from "@/lib/schools";
+import JsonLd from "@/components/site/JsonLd";
+import { cityHref, isThinListing } from "@/lib/collections";
+import { getPublicSchools } from "@/lib/publicSchools";
+import { schoolSchema } from "@/lib/schema";
 import SchoolProfileView from "@/components/site/SchoolProfileView";
 import ContactSchoolPanel from "@/components/site/ContactSchoolPanel";
 import TrackView from "@/components/site/TrackView";
@@ -48,16 +52,19 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const { slug } = await params;
   const school = await getSchool(slug);
   if (!school) return { title: "School not found | SchoolSpot Zimbabwe" };
+  // "Prince Edward School, Harare", unless the name already says where it is.
+  const withPlace = school.city && !school.name.includes(school.city) ? `${school.name}, ${school.city}` : school.name;
   const title = isBasicListing(school)
-    ? `${school.name}: contacts and details | SchoolSpot Zimbabwe`
-    : `${school.name}: fees and details | SchoolSpot Zimbabwe`;
+    ? `${withPlace}: contacts and details | SchoolSpot`
+    : `${withPlace}: fees and details | SchoolSpot`;
   const description = isBasicListing(school)
-    ? `${school.name}, ${locationLine(school)}. Contacts, levels and boarding, with links to the school. Compare it with other schools on SchoolSpot Zimbabwe.`
-    : `${school.name}, ${locationLine(school)}. ${feeSummary(school)}. Compare it with other schools on SchoolSpot Zimbabwe.`;
+    ? `${school.description ?? `${school.name}, ${locationLine(school)}.`} See levels, day or boarding, and contact details.`
+    : `${school.name}, ${locationLine(school)}. Fees: ${feeSummary(school)}. Details confirmed by the school. Compare it on SchoolSpot Zimbabwe.`;
   return {
     title,
     description,
     alternates: { canonical: `/schools/${slug}` },
+    ...(isThinListing(school) ? { robots: { index: false, follow: true } } : {}),
     openGraph: {
       type: "website",
       siteName: "SchoolSpot Zimbabwe",
@@ -84,8 +91,16 @@ export default async function SchoolPage({ params }: { params: Promise<{ slug: s
   // Basic listings never show exam results: those come from the school.
   const results = isBasicListing(school) ? [] : await getResults(school.id);
 
+  const crumbs = [
+    { name: "Home", href: "/" },
+    { name: "Find a school", href: "/schools" },
+    ...(school.city ? [{ name: school.city, href: cityHref(await getPublicSchools(), school.city) }] : []),
+    { name: school.name, href: `/schools/${slug}` },
+  ];
+
   return (
-    <SchoolProfileView school={school} results={results} basic={isBasicListing(school)} publicPage>
+    <SchoolProfileView school={school} results={results} basic={isBasicListing(school)} publicPage crumbs={crumbs}>
+      <JsonLd data={schoolSchema(school)} />
       <TrackView schoolId={school.id} />
       <section id="contact" aria-labelledby="contact-heading" className={sectionClass}>
         <div className="rounded-2xl bg-leaf-soft/60 p-6 sm:p-8">

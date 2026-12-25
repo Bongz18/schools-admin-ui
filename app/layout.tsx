@@ -20,7 +20,7 @@ const hanken = Hanken_Grotesk({ subsets: ["latin"], variable: "--font-hanken", d
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://www.schoolspot.co.zw"),
-  title: "SchoolSpot Zimbabwe",
+  title: "Find and compare schools in Zimbabwe | SchoolSpot",
   description: "Find and compare schools across Zimbabwe: fees, exam results and contact details in one place.",
   applicationName: "SchoolSpot Zimbabwe",
   // Link previews (WhatsApp, Facebook, LinkedIn, X). The image is app/opengraph-image.jpg.

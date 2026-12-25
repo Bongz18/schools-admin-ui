@@ -1,8 +1,12 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { publicSupabase } from "@/lib/supabaseServer";
 import { BOARDING_LABELS, cityProvinces, FEE_OPTIONS, GENDER_LABELS, PUBLIC_STATUSES, SPECIAL_NEEDS_LABEL, forPublic, listFeeShort, formatUsd, locationLine } from "@/lib/schools";
 import SchoolCrest from "@/components/site/SchoolCrest";
 import SentenceChoice from "@/components/site/SentenceChoice";
+import JsonLd from "@/components/site/JsonLd";
+import { cityHref } from "@/lib/collections";
+import { siteSchema } from "@/lib/schema";
 import { VerifiedSeal } from "@/components/site/VerifiedBadge";
 import { examRegistrationOpen } from "@/lib/examRegistration";
 import { upcomingTerm } from "@/lib/schoolCalendar";
@@ -17,6 +21,9 @@ import {
 } from "@/components/site/premiumTheme";
 
 export const revalidate = 60;
+
+// The title and description come from app/layout.tsx.
+export const metadata: Metadata = { alternates: { canonical: "/" } };
 
 type FeaturedSchool = {
   id: string;
@@ -46,7 +53,7 @@ async function getHomeData() {
   const cityCounts = new Map<string, number>();
   for (const school of schools) if (school.city) cityCounts.set(school.city, (cityCounts.get(school.city) ?? 0) + 1);
   // Only schools that have confirmed their own details are shown on the home page.
-  return { featured: schools.filter((s) => s.slug && s.verified).slice(0, 6), cityCounts, provinces: cityProvinces(schools), total: schools.length };
+  return { featured: schools.filter((s) => s.slug && s.verified).slice(0, 6), cityCounts, cityLinks: new Map(Array.from(cityCounts.keys(), (city) => [city, cityHref(schools, city)])), provinces: cityProvinces(schools), total: schools.length };
 }
 
 // Cities we are building listings for, in the order parents are most likely to look.
@@ -57,7 +64,7 @@ const CITY_CARDS_SHOWN = 6;
 const HERO_POINTS = ["Fees and exam results in one place", "Details confirmed by the schools", "Free for parents, no sign-up"];
 
 export default async function HomePage() {
-  const { featured, cityCounts, provinces, total } = await getHomeData();
+  const { featured, cityCounts, cityLinks, provinces, total } = await getHomeData();
   const nextTerm = upcomingTerm();
   const cityOptions = Array.from(new Set([...LAUNCH_CITIES, ...cityCounts.keys()])).sort();
   // Browse by city shows only cities that have published schools, and only once there are two or more,
@@ -73,6 +80,7 @@ export default async function HomePage() {
 
   return (
     <>
+      <JsonLd data={siteSchema()} />
       <section className="mx-auto max-w-6xl px-5 pb-20 pt-16 sm:px-8 sm:pt-24">
         <h1 className="max-w-3xl font-display text-[2.75rem] leading-[1.05] tracking-tight text-ink sm:text-[4.25rem]">
           Find the right school in Zimbabwe.
@@ -296,7 +304,7 @@ export default async function HomePage() {
             return (
               <li key={city}>
                 {count ? (
-                  <Link href={`/schools?city=${encodeURIComponent(city)}`} className={cardClass}>
+                  <Link href={cityLinks.get(city) ?? "/schools"} className={cardClass}>
                     {inner}
                   </Link>
                 ) : (

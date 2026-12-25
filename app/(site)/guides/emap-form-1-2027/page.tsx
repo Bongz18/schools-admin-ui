@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import GuideSchema from "@/components/site/GuideSchema";
 import { formatGuideDate } from "@/lib/guides";
 
 const UPDATED = "2026-12-07";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/guides/emap-form-1-2027" },
   title: "How to apply for Form 1 boarding places on eMAP (2027) | SchoolSpot Zimbabwe",
   description:
     "Key dates, how the school choices work, and what to do if your child isn't placed for Form 1 boarding in 2027. A parent's guide to the Ministry's eMAP platform.",
@@ -84,6 +86,7 @@ function H2({ children }: { children: React.ReactNode }) {
 export default function EmapForm1Guide() {
   return (
     <article className="mx-auto max-w-3xl px-5 pb-24 pt-16 sm:px-8 sm:pt-20">
+      <GuideSchema slug="emap-form-1-2027" />
       <Link href="/guides" className="text-sm font-semibold text-leaf underline decoration-leaf/30 underline-offset-4">
         ← All guides
       </Link>

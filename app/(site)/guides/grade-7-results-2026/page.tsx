@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import GuideSchema from "@/components/site/GuideSchema";
 import { formatGuideDate } from "@/lib/guides";
 
 const UPDATED = "2026-12-07";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/guides/grade-7-results-2026" },
   title: "Grade 7 results 2026: next steps for Form 1 | SchoolSpot Zimbabwe",
   description:
     "The 2026 ZIMSEC Grade 7 results are out, with a 50.94% pass rate. How to get your child's result slip, how Form 1 places for 2027 are decided, eMAP boarding applications, and what to ask secondary schools.",
@@ -71,6 +73,7 @@ function H2({ children }: { children: React.ReactNode }) {
 export default function Grade7Results2026Guide() {
   return (
     <article className="mx-auto max-w-3xl px-5 pb-24 pt-16 sm:px-8 sm:pt-20">
+      <GuideSchema slug="grade-7-results-2026" />
       <Link href="/guides" className="text-sm font-semibold text-leaf underline decoration-leaf/30 underline-offset-4">
         ← All guides
       </Link>

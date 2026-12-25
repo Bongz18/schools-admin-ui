@@ -13,13 +13,13 @@ import {
 export const metadata: Metadata = {
   title: "For schools: list your school free | SchoolSpot Zimbabwe",
   description:
-    "List your school on SchoolSpot Zimbabwe for free. We build your profile from the details you send, and you approve every word before it goes live.",
+    "List your school on SchoolSpot Zimbabwe for free. We build a full profile from the details you send, and fees and results only appear once you confirm them.",
 };
 
 const EMAIL = "schoolspotzw@gmail.com";
 const MAILTO = `mailto:${EMAIL}?subject=List%20our%20school%20on%20SchoolSpot`;
 
-const PROMISES = ["Free to list", "You approve every word", "Nothing to set up"];
+const PROMISES = ["Free to list", "You confirm fees and results", "Nothing to set up"];
 
 const STEPS = [
   {
@@ -28,11 +28,11 @@ const STEPS = [
   },
   {
     title: "Check a private preview",
-    body: "We build your profile and send you a private link. It stays hidden while you review it.",
+    body: "We build your full profile and send you a private link. Its fees and results stay hidden while you review it.",
   },
   {
     title: "Approve and go live",
-    body: "Once you approve, your profile goes live and parents can contact you directly.",
+    body: "Once you approve, your full profile goes live with the verified seal, and parents can contact you directly.",
   },
 ];
 
@@ -102,8 +102,8 @@ export default function ForSchoolsPage() {
             Your school, presented properly.
           </h1>
           <p className="mt-5 max-w-xl text-lg leading-relaxed text-white/75">
-            A clear, accurate profile that parents can trust. We build it from the details you send, and you approve every
-            word before it goes live.
+            A clear, accurate profile that parents can trust. We build it from the details you send, and your fees and
+            results only appear once you confirm them.
           </p>
           <ul className="mt-7 flex flex-wrap gap-2.5">
             {PROMISES.map((promise) => (
