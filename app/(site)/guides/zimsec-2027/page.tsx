@@ -77,6 +77,16 @@ export default function Zimsec2027Guide() {
           schools are likely to sit ZIMSEC, and possibly Cambridge as well.
         </p>
 
+        <H2>Which subjects are compulsory?</H2>
+        <p className="mt-4">
+          Update, 25 December 2026: a new Ministry circular listed English as optional in Forms 1 to 4, but the Ministry was then
+          reported to have said English is still compulsory. A corrected circular is expected.{" "}
+          <Link href="/guides/o-level-subjects-2027" className="text-leaf underline decoration-leaf/30 underline-offset-4">
+            Read what we know so far
+          </Link>
+          .
+        </p>
+
         <H2>What we don&apos;t know yet</H2>
         <ul className="mt-4 list-disc space-y-2 pl-5">
           <li>How and by when schools apply to keep Cambridge.</li>
