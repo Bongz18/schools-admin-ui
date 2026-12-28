@@ -79,8 +79,8 @@ export default function Zimsec2027Guide() {
 
         <H2>Which subjects are compulsory?</H2>
         <p className="mt-4">
-          Update, 25 December 2026: a new Ministry circular listed English as optional in Forms 1 to 4, but the Ministry was then
-          reported to have said English is still compulsory. A corrected circular is expected.{" "}
+          Update, 28 December 2026: a new Ministry circular listed English as optional in Forms 1 to 4, but the Ministry says that
+          was an error and English is still compulsory. A corrected circular has been promised.{" "}
           <Link href="/guides/o-level-subjects-2027" className="text-leaf underline decoration-leaf/30 underline-offset-4">
             Read what we know so far
           </Link>

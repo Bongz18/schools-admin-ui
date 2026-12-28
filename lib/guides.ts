@@ -12,8 +12,8 @@ export const GUIDES: GuideSummary[] = [
     slug: "o-level-subjects-2027",
     title: "Is English still compulsory at O Level in Zimbabwe?",
     summary:
-      "A December circular listed English as optional, then the Ministry was reported to have said it stays compulsory. What happened, which subjects are required, and what to ask your school.",
-    updated: "2026-12-25",
+      "Yes. A December circular listed it as optional, but the Ministry says that was an error. What happened, which subjects are required, and what to ask your school.",
+    updated: "2026-12-28",
   },
   {
     slug: "grade-7-results-2026",
